@@ -8,6 +8,8 @@
 
 在产品项目目录安装通用前置 [pm-studio Skill](.agents/skills/pm-studio/SKILL.md)，让 Agent 按随包指引检查程序、初始化并使用项目。
 
+安装入口需要 Node.js 22.20 或更新版本。首次构建 PM Studio 程序需要 Git 和 Rust 1.89 或更新版本，Agent 会按安装指引检查环境。
+
 ```sh
 npx skills add Wcof/PMStudio --skill pm-studio
 ```

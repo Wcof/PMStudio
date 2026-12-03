@@ -2,7 +2,7 @@
 
 ## 先安装通用入口
 
-在产品项目目录执行以下命令，按提示选择当前 Agent。
+使用 Node.js 22.20 或更新版本，在产品项目目录执行以下命令，按提示选择当前 Agent。
 
 ```sh
 npx skills add Wcof/PMStudio --skill pm-studio

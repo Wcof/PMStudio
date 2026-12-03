@@ -6,7 +6,7 @@
 
 Rust 本地核心已经提供六个模块、CLI、stdio MCP、52 项方法和 103 份参考。支持持久任务、内部知识检索、内求与外求的来源和综合契约、决定替代、产物验证、增量影响、个人经验及 V1 文本导入。用户从现有 Agent 宿主进入，方法按需读取。当前仍处于实施验收阶段，P2 至 P4 的真实模型、完整迁移和质量协议验收存在待完成项。
 
-通用前置 Skill 位于 `.agents/skills/pm-studio/`，通过 `npx skills add Wcof/PMStudio --skill pm-studio` 分发，随包携带安装、宿主和任务协议。宿主按工具能力选择 CLI 或 MCP，模型提供方与宿主分别识别。GitHub 推送、远端 CI 与远端安装正在核验，结果记录于最近验证。
+通用前置 Skill 位于 `.agents/skills/pm-studio/`，通过 `npx skills add Wcof/PMStudio --skill pm-studio` 分发，随包携带安装、宿主和任务协议。宿主按工具能力选择 CLI 或 MCP，模型提供方与宿主分别识别。体验版本 `bb96c1e` 已推送至 GitHub `main`，远端 CI、Skill 安装、远端源码构建及 CLI 接续均已通过。
 
 [使用与构建](README.md) · [安装和宿主配置](INSTALL.md) · [实施清单与 A01 至 A14 证据](docs/implementation.md) · [架构与方案 HTML](docs/pm-studio-upgrade-plan.html)
 
@@ -16,12 +16,12 @@ Rust 本地核心已经提供六个模块、CLI、stdio MCP、52 项方法和 10
 - 跨宿主、跨模型实测受环境阻塞。Codex 探针已启动服务并发现工具，但实际调用返回 `MCP tool call requires approval, but approval policy is never`。Claude Code 返回 `401 Invalid API key`。A08 的两个真实模型独立会话接续尚未通过。探针证据位于 `.tmp/pm-studio-development/`。
 - 旧能力完整迁移继续按设计推进。52 项方法及参考已打包，V1 配置发现和字段映射已通过真实材料导入。旧 Python 原型检查、Pencil／Scaffold 全量等价行为、179 个场景的 2.0 调用及真实模型效果尚未全部完成。旧 `skills/`、`hooks/` 与 `evals/` 保留为迁移基线，当前分发入口为 Rust 程序。
 - 质量流程采用 `repository-quality-guard 0.22.6`、normal 模式及固定基线。审计发现已触达的旧视觉检查器存在反射序列化、说明和类型抑制问题，本轮已修复并回归。QG240 对既有 `unittest` 回归提出协议阻断。RQG 当前对 Rust 未生成生产接口语义分析，Rust 需结合 Cargo 和人工证据验收。完整报告为本地 `修改说明.md`。
-- 用户已批准 CI 升级和本次推送，工作流加入 Rust 格式、编译、Clippy、测试和打包，保留旧单元测试与评估结构检查。远端 CI 随提交触发并核验。
 - Codex 桌面仍登记旧目录，需要从 `/Users/ldh/Downloads/project/PMStudio` 重新打开项目。
 - 项目内最低版本验证工具链已安装。本轮 rustup 默认自更新额外将本机工具管理器从 1.29.0 升到 1.29.3，当前默认编译器读数为 rustc 1.96.0。后续验证显式使用项目内 Rust 1.89。
 
 ## 最近完成
 
+- 2026-12-03 14:29 将 PM Studio 2.0 体验版本 `bb96c1e` 推送至 GitHub `main`，中英文 README 和安装文档已采用远端安装入口并明确环境要求。远端 CI 和从 GitHub 安装验证通过，完整产品验收的剩余事项继续保留。
 - 2026-12-03 14:24 更新中英文 README 与安装说明，默认入口改为 GitHub 的单 Skill 安装命令。放行 `.agents/skills/pm-studio/` 的 Git 追踪，忽略宿主本地链接和 CodeGraph 缓存。用户已授权将当前体验版本提交、推送并检查远端安装与 CI。
 - 2026-12-03 14:04 新增通用前置 `pm-studio` Skill，统一安装、能力选择和接续协议，覆盖 WorkBuddy 项目目录及 DeepSeek 所在宿主的接入路径。更新安装文档、中英文 README、适配说明、设计及 HTML。Cargo 分发规则锚定仓库根目录，增加自包含链接与包内容边界回归。
 - 2026-12-03 13:40 补齐 V1 配置发现和模板字段映射，配置冲突、非法路径返回明确结果。重复导入保留首次来源与已核对状态，原文变动产生新版本，保留旧决定。新增多文件交付与逐页内容检查，源码、资源、DOM 快照共同绑定验证摘要。个人经验增加目标 ID 冲突保护及回执中断恢复回归。
@@ -36,6 +36,7 @@ Rust 本地核心已经提供六个模块、CLI、stdio MCP、52 项方法和 10
 
 ## 最近验证
 
+- 2026-12-03 14:29 [GitHub CI 47050138839](https://github.com/Wcof/PMStudio/actions/runs/47050138839) 在 `bb96c1e` 上通过 Rust 1.89 格式、编译、Clippy、30 项集成测试、隔离打包、35 项 Python 回归与 179 个评估场景结构检查。从 GitHub 实际安装 1 个 Skill、4 个文件，摘要及随包引用完整；远端源码安装程序成功，24 次独立 CLI 调用完成知识保存、研讨及后续任务关联。RQG 提交前 verify 退出码 1，C/E/W/I 为 0/38/8/90，仍为 REJECT；实际模型与宿主会话未新增验收。证据位于 `.tmp/pm-studio-push/`。
 - 2026-12-03 14:24 提交前检查通过。Rust 1.89 的 30 项集成测试通过，包含入口引用与 Cargo 包边界回归。578 个候选提交文件的常见凭据模式扫描未发现命中，`git diff --check` 通过；GitHub `main` 与开发基线一致。
 - 2026-12-03 14:12 通用入口收尾完成。核对 140 个本地文档链接，Cargo 包 191 个文件，含前置 Skill 的 4 个文件，未混入临时目录和其他宿主本地配置。RQG 同基线 verify 退出码 1，static／semantic 均为 REJECT，C/E/W/I 为 0/38/8/90，新增普通债务 0，14 项 SEM 全部裁决。既有 QG240 测试协议及整体功能验收仍阻断，报告位于本地 `修改说明.md`。
 - 2026-12-03 14:04 Skills CLI 四种目标安装通过，每个目标仅安装 1 个 Skill、4 个文件，摘要及随包链接完整。项目内程序安装、带空格路径、24 次独立 CLI 调用、研讨完成及后续任务关联通过。Rust 1.89 格式、全目标编译、Clippy、30 项集成测试、隔离打包和 release 构建通过，Python 35 项回归通过。更新 HTML 的 6 模块、8 场景、6 宽度及链接检查通过。真实模型自动使用尚未验证。

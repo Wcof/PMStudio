@@ -8,6 +8,8 @@ The task contract independently selects discussion or delivery, demo or continui
 
 Install the portable [pm-studio skill](.agents/skills/pm-studio/SKILL.md) from GitHub in your product directory.
 
+The skill installer requires Node.js 22.20 or later. Building the PM Studio runtime requires Git and Rust 1.89 or later. The agent checks these requirements using the included installation guide.
+
 ```sh
 npx skills add Wcof/PMStudio --skill pm-studio
 ```
