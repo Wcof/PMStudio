@@ -1,4 +1,4 @@
-name: CI
+name: PM Studio CI
 
 on:
   push:
@@ -18,14 +18,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Validate PMSkill structure
-        run: |
-          python3 scripts/validate_pmskill.py
+      - name: Setup Rust
+        run: rustup toolchain install 1.89.0 --profile minimal --component rustfmt,clippy
 
-      - name: Run runtime and repository gates
+      - name: Validate PM Studio
         run: |
-          python3 -m unittest tests.test_post_generation_hook tests.test_repository_contract -v
+          cargo +1.89.0 fmt --check
+          cargo +1.89.0 check --locked
+          cargo +1.89.0 clippy --locked --all-targets -- -D warnings
+          cargo +1.89.0 test --locked
+          cargo +1.89.0 package --locked
 
-      - name: Run eval structural checks
-        run: |
-          bash evals/run-evals.sh --dry-run
+      - name: Run V1 runtime and repository regression
+        run: python3 -m unittest tests.test_post_generation_hook tests.test_repository_contract -v
+
+      - name: Run V1 eval structural checks
+        run: bash evals/run-evals.sh --dry-run

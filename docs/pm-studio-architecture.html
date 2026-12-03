@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PM Studio 2.0 已确认架构，交互讲解六个职责模块、协作方式、工作流与持续记忆。">
+  <title>PM Studio · 架构与工作流</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f4f5f2;
+      --surface: #ffffff;
+      --surface-soft: #eef1ed;
+      --ink: #202b27;
+      --secondary: #53625a;
+      --line: #d6ded7;
+      --line-strong: #829489;
+      --accent: #176342;
+      --accent-soft: #e6f2e9;
+      --accent-ink: #134c34;
+      --warm: #815324;
+      --warm-soft: #f7eedf;
+      --radius: 18px;
+      --shadow: 0 12px 40px rgb(30 50 39 / 5%);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 15px; line-height: 1.7; }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    a { color: var(--accent); text-underline-offset: 4px; }
+    a:hover { text-decoration-thickness: 2px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.3; letter-spacing: -.045em; font-weight: 650; }
+    h2 { font-size: 25px; letter-spacing: -.025em; line-height: 1.4; font-weight: 650; }
+    h3 { font-size: 17px; line-height: 1.5; font-weight: 600; }
+    small, .small { font-size: 13px; }
+    .muted { color: var(--secondary); }
+    .wrap { width: min(1240px, calc(100% - 64px)); margin-inline: auto; }
+    .skip { position: absolute; top: -100px; left: 16px; padding: 10px 18px; background: var(--surface); z-index: 20; }
+    .skip:focus { top: 12px; }
+    .topbar { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line); background: var(--page); }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; }
+    .brand { color: var(--ink); text-decoration: none; font-size: 19px; font-weight: 650; letter-spacing: -.03em; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; align-items: center; gap: 28px; }
+    nav a { color: var(--secondary); font-size: 14px; text-decoration: none; padding-block: 10px; }
+    nav a:hover { color: var(--accent); }
+    .intro { padding: 54px 0 34px; display: grid; grid-template-columns: 1.4fr 1fr; align-items: end; gap: 48px; }
+    .eyebrow { color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .04em; margin-bottom: 12px; }
+    .intro-copy { color: var(--secondary); max-width: 480px; }
+    .intro-copy p + p { margin-top: 10px; }
+    .section { padding-top: 40px; padding-bottom: 24px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 22px; }
+    .section-head p { color: var(--secondary); max-width: 650px; margin-top: 8px; }
+    .architecture { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px; align-items: stretch; }
+    .diagram-shell { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px 12px 16px; }
+    .diagram { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 66px 14px; padding: 12px 16px 24px; }
+    .connections { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .connection { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+    .connection.active { stroke: var(--accent); stroke-width: 2.5; }
+    .connector-label { fill: var(--secondary); font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 7px; stroke-linejoin: round; }
+    .module { position: relative; z-index: 1; min-width: 0; min-height: 94px; padding: 16px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; transition: border-color .15s, background .15s; }
+    .module strong { display: block; font-size: 16px; font-weight: 600; margin-bottom: 5px; }
+    .module span { display: block; font-size: 12px; color: var(--secondary); line-height: 1.6; }
+    .module:hover { border-color: var(--accent); }
+    .module[aria-pressed="true"] { border: 2px solid var(--accent); padding: 15px 11px; background: var(--accent-soft); }
+    .module[data-module="workspace"] { grid-column: 3 / span 2; grid-row: 1; }
+    .module[data-module="orchestrator"] { grid-column: 3 / span 2; grid-row: 2; }
+    .module[data-module="memory"] { grid-column: 1 / span 2; grid-row: 2; }
+    .module[data-module="capabilities"] { grid-column: 5 / span 2; grid-row: 2; }
+    .module[data-module="knowledge"] { grid-column: 2 / span 2; grid-row: 3; }
+    .module[data-module="delivery"] { grid-column: 4 / span 2; grid-row: 3; }
+    .diagram-caption { color: var(--secondary); font-size: 13px; padding: 6px 20px 0; }
+    .detail { border-left: 2px solid var(--accent); padding: 5px 0 8px 24px; }
+    .detail-kicker { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+    .detail h3 { font-size: 23px; margin-bottom: 10px; }
+    .detail > p { color: var(--secondary); }
+    .detail-block { margin-top: 20px; }
+    .detail-block h4 { margin: 0 0 6px; font-size: 13px; color: var(--secondary); font-weight: 500; }
+    .detail-block p { font-size: 14px; }
+    .detail ul { margin: 7px 0 0; padding-left: 18px; font-size: 14px; }
+    .detail li + li { margin-top: 7px; }
+    .collaboration-note { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; margin-top: 24px; }
+    .collaboration-note > div { padding-top: 14px; border-top: 1px solid var(--line); }
+    .collaboration-note p { color: var(--secondary); font-size: 14px; margin-top: 7px; }
+    .knowledge-section { margin-top: 30px; border-top: 1px solid var(--line); }
+    .strategy-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 14px; }
+    .strategy-choice { min-height: 46px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); }
+    .strategy-choice[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+    .strategy-description { color: var(--secondary); max-width: 950px; margin-bottom: 22px; }
+    .knowledge-map { display: grid; gap: 0; }
+    .wiki-foundation { border-left: 3px solid var(--accent); padding: 17px 22px; background: var(--accent-soft); }
+    .wiki-foundation p, .synthesis p, .knowledge-output p { color: var(--secondary); font-size: 14px; margin-top: 7px; }
+    .down-arrow { text-align: center; color: var(--accent); padding: 6px; font-size: 23px; line-height: 1.3; }
+    .source-lanes { display: grid; grid-template-columns: 1fr 84px 1fr; gap: 16px; align-items: stretch; }
+    .source-lane { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 22px; }
+    .source-lane[data-primary="true"] { border-color: var(--accent); }
+    .source-lane h3 { margin: 8px 0; font-size: 19px; }
+    .source-lane p { color: var(--secondary); font-size: 14px; }
+    .source-stage { font-size: 12px; color: var(--accent); font-weight: 600; }
+    .source-role { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .source-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--secondary); font-size: 12px; text-align: center; }
+    .source-arrow { color: var(--accent); font-size: 25px; }
+    .synthesis { padding: 22px; background: var(--surface-soft); border-radius: 12px; }
+    .synthesis h3 { font-size: 20px; }
+    .synthesis-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 18px; }
+    .synthesis-rules strong { font-weight: 600; font-size: 14px; }
+    .knowledge-output { border-bottom: 1px solid var(--line); padding: 0 0 20px; }
+    .strategy-example { padding-top: 20px; color: var(--secondary); font-size: 14px; }
+    .strategy-example strong { color: var(--ink); font-weight: 600; }
+    .flow-knowledge { margin: 20px 0 0; padding: 13px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); font-size: 13px; color: var(--accent-ink); }
+    .workflow-section { margin-top: 30px; padding-top: 40px; border-top: 1px solid var(--line); }
+    .scope-matrix { display: grid; grid-template-columns: 108px repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
+    .axis-title { font-size: 13px; font-weight: 500; color: var(--secondary); align-self: center; }
+    .column-title { padding-left: 16px; }
+    .scenario { border: 1px solid var(--line); border-radius: 11px; padding: 16px 18px; background: var(--surface); color: var(--ink); text-align: left; min-height: 86px; }
+    .scenario strong { display: block; font-size: 15px; font-weight: 600; }
+    .scenario span { display: block; margin-top: 5px; color: var(--secondary); font-size: 13px; }
+    .scenario[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
+    .scenario:hover { border-color: var(--accent); }
+    .continuation { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 26px; padding-left: 118px; }
+    .continuation > span { color: var(--secondary); font-size: 13px; margin-right: 2px; }
+    .continuation .scenario { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+    .flow-player { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+    .flow-heading { display: flex; align-items: start; justify-content: space-between; gap: 24px; }
+    .flow-heading h3 { font-size: 21px; }
+    .flow-heading p { color: var(--secondary); margin-top: 7px; }
+    .step-status { font-size: 13px; white-space: nowrap; color: var(--secondary); padding-top: 5px; }
+    .step-list { list-style: none; display: grid; grid-template-columns: repeat(var(--step-count, 5), minmax(0, 1fr)); gap: 10px; padding: 0; margin: 25px 0; }
+    .step-list li { min-width: 0; }
+    .step-button { width: 100%; height: 100%; border: 0; border-top: 3px solid var(--line); border-radius: 0; background: transparent; text-align: left; color: var(--ink); padding: 14px 7px 8px 0; min-height: 76px; }
+    .step-button[aria-current="step"] { border-color: var(--accent); color: var(--accent-ink); }
+    .step-button .step-number { font-size: 12px; color: var(--secondary); display: block; margin-bottom: 5px; }
+    .step-button strong { font-size: 14px; font-weight: 600; }
+    .step-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; background: var(--surface-soft); border-radius: 12px; padding: 26px; }
+    .step-body h4 { font-size: 20px; line-height: 1.5; margin: 8px 0 12px; }
+    .module-tag { display: inline-block; font-size: 12px; color: var(--accent-ink); font-weight: 600; }
+    .step-body p { font-size: 14px; }
+    .io-row + .io-row { margin-top: 15px; }
+    .io-row dt { font-size: 12px; color: var(--secondary); margin-bottom: 5px; }
+    .io-row dd { margin: 0; font-size: 14px; }
+    .io-list { margin: 0; }
+    .flow-footer { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 20px; }
+    .flow-footer p { color: var(--secondary); font-size: 13px; max-width: 750px; }
+    .flow-controls { display: flex; gap: 8px; flex-shrink: 0; }
+    .button { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); min-height: 42px; padding: 8px 15px; }
+    .button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+    .button:disabled { cursor: default; opacity: .45; }
+    .memory-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 25px; }
+    .memory-list { display: grid; gap: 22px; }
+    .memory-item { padding-left: 20px; border-left: 2px solid var(--line-strong); }
+    .memory-item p { color: var(--secondary); margin-top: 6px; font-size: 14px; }
+    .memory-example { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 26px; }
+    .memory-example h3 { font-size: 20px; }
+    .example-caption { color: var(--secondary); font-size: 12px; margin-top: 5px; }
+    .record { display: grid; grid-template-columns: 74px 1fr; gap: 14px; border-top: 1px solid var(--line); padding-top: 15px; margin-top: 15px; font-size: 14px; }
+    .record dt { color: var(--secondary); }
+    .record dd { margin: 0; }
+    .memory-rule { margin-top: 22px; padding: 18px 22px; background: var(--warm-soft); color: var(--warm); border-radius: 10px; font-size: 14px; }
+    .upgrade-table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 14px; }
+    .upgrade-table th { text-align: left; color: var(--secondary); font-size: 13px; font-weight: 500; }
+    .upgrade-table th, .upgrade-table td { border-bottom: 1px solid var(--line); padding: 16px 18px 16px 0; vertical-align: top; }
+    .upgrade-table td:first-child { width: 23%; font-weight: 500; }
+    .upgrade-table td:nth-child(2) { width: 38%; }
+    .upgrade-table td:last-child { color: var(--secondary); padding-right: 0; }
+    code { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
+    .build-order { margin-top: 28px; padding: 24px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+    .build-order p { color: var(--secondary); margin-top: 9px; font-size: 14px; }
+    .reference-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 24px; }
+    .reference-grid p { font-size: 14px; color: var(--secondary); margin: 8px 0; }
+    .reference-grid a { font-size: 13px; }
+    footer { padding: 36px 0 44px; margin-top: 30px; border-top: 1px solid var(--line); font-size: 12px; color: var(--secondary); }
+    footer p + p { margin-top: 6px; }
+    noscript p { padding: 20px; background: var(--warm-soft); color: var(--warm); }
+    @media (max-width: 1050px) {
+      .architecture { grid-template-columns: 1fr; }
+      .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 30px; }
+      .detail-heading { grid-column: 1 / -1; }
+      .detail-block { margin-top: 0; }
+      .intro { gap: 28px; }
+    }
+    @media (max-width: 720px) {
+      .wrap { width: calc(100% - 36px); }
+      .topbar-inner { min-height: 64px; flex-wrap: wrap; gap: 0; padding-block: 10px; }
+      nav { gap: 18px; }
+      nav a { font-size: 12px; }
+      .intro { grid-template-columns: 1fr; padding-top: 36px; gap: 18px; }
+      .section { padding-top: 28px; }
+      .section-head { display: block; }
+      .section-head > .small { margin-top: 12px; }
+      .collaboration-note, .reference-grid { grid-template-columns: 1fr; gap: 18px; }
+      .source-lanes { grid-template-columns: 1fr; gap: 10px; }
+      .source-link { flex-direction: row; }
+      .source-arrow { transform: rotate(90deg); }
+      .synthesis-rules { grid-template-columns: 1fr; gap: 14px; }
+      .memory-layout { grid-template-columns: 1fr; gap: 26px; }
+      .step-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .step-body { grid-template-columns: 1fr; gap: 22px; padding: 20px; }
+      .flow-player { padding: 20px; }
+      .flow-heading { display: block; }
+      .step-status { display: block; margin-top: 10px; }
+      .flow-footer { flex-wrap: wrap; gap: 16px; }
+      .scope-matrix { grid-template-columns: 64px repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .scenario { padding: 14px 12px; }
+      .scenario strong { font-size: 14px; }
+      .scenario span { font-size: 12px; }
+      .axis-title { font-size: 12px; }
+      .column-title { padding-left: 4px; }
+      .continuation { padding-left: 0; }
+      .upgrade-table td, .upgrade-table th { padding-right: 12px; font-size: 12px; }
+    }
+    @media (max-width: 520px) {
+      .brand { font-size: 18px; }
+      nav { gap: 12px; width: 100%; justify-content: space-between; }
+      .diagram-shell { padding: 16px 4px 12px; }
+      .diagram { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 16px; padding-inline: 20px; }
+      .module[data-module="workspace"] { grid-column: 1 / -1; grid-row: 1; }
+      .module[data-module="orchestrator"] { grid-column: 1 / -1; grid-row: 2; }
+      .module[data-module="knowledge"] { grid-column: 1; grid-row: 3; }
+      .module[data-module="delivery"] { grid-column: 2; grid-row: 3; }
+      .module[data-module="memory"] { grid-column: 1; grid-row: 4; }
+      .module[data-module="capabilities"] { grid-column: 2; grid-row: 4; }
+      .module strong { font-size: 14px; }
+      .module span { font-size: 11px; }
+      .module { padding: 13px 10px; min-height: 88px; }
+      .module[aria-pressed="true"] { padding: 12px 9px; }
+      .detail { grid-template-columns: 1fr; padding-left: 18px; gap: 17px; }
+      .diagram-caption { padding-inline: 16px; }
+      .connector-label { display: none; }
+      .scope-matrix { grid-template-columns: 45px repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .scenario { padding: 12px 10px; }
+      .scenario strong { font-size: 13px; }
+      .step-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+      .flow-player { padding: 18px 14px; }
+      .step-body { padding: 18px; }
+      .memory-example { padding: 20px; }
+      .record { grid-template-columns: 60px 1fr; gap: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+    @media print {
+      body { background: white; }
+      .topbar { position: static; }
+      nav, .flow-controls { display: none; }
+      .wrap { width: 100%; }
+      .architecture { grid-template-columns: 1fr; }
+      .section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#architecture">跳到架构讲解</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">PM <span>Studio</span></a>
+      <nav aria-label="页面导航">
+        <a href="#architecture">整体架构</a>
+        <a href="#knowledge-sources">内求与外求</a>
+        <a href="#workflows">工作流</a>
+        <a href="#memory">持续记忆</a>
+        <a href="#upgrade">升级路径</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="top">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">2.0 已确认架构 · 实施验收中</p>
+        <h1>PM Studio 的架构<br>与协作工作流</h1>
+      </div>
+      <div class="intro-copy">
+        <p>需要思考时，展开成熟方案，讨论自己的取舍。需要结果时，直接完成本次交付。每一轮工作都可以接着上一轮继续。</p>
+        <p class="small">首版建议接入现有 Agent 环境，使用个人可维护的本地文件保存项目资料。下面六个模块表示职责，具体界面形态仍可讨论。</p>
+      </div>
+    </div>
+
+    <section class="section" id="architecture" aria-labelledby="architecture-title">
+      <div class="section-head">
+        <div>
+          <h2 id="architecture-title">模块如何协作</h2>
+          <p>知识研讨融合模型已有知识、外部检索和内部知识库。任务编排衔接研讨、交付与记忆回写。</p>
+        </div>
+        <p class="small muted">点击模块，查看它接收什么、负责什么、交给谁。</p>
+      </div>
+      <div class="architecture">
+        <div class="diagram-shell">
+          <div class="diagram" id="architecture-diagram" role="group" aria-label="PM Studio 六个模块，任务编排连接项目工作区、知识研讨、交付验证、记忆和能力接入">
+            <svg class="connections" id="connections" aria-hidden="true">
+              <defs>
+                <marker id="arrow-normal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--line-strong)"></path></marker>
+                <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"></path></marker>
+              </defs>
+              <g id="edge-layer"></g>
+            </svg>
+            <button type="button" class="module" data-module="workspace" aria-pressed="false" aria-controls="module-detail"><strong>项目工作区</strong><span>自然语言入口<br>项目、临时任务与成果</span></button>
+            <button type="button" class="module" data-module="orchestrator" aria-pressed="true" aria-controls="module-detail"><strong>任务编排</strong><span>识别目标与交付范围<br>组织当前这一轮工作</span></button>
+            <button type="button" class="module" data-module="memory" aria-pressed="false" aria-controls="module-detail"><strong>知识与记忆</strong><span>内部知识库 · LLM Wiki<br>个人经验、项目事实与来源</span></button>
+            <button type="button" class="module" data-module="capabilities" aria-pressed="false" aria-controls="module-detail"><strong>能力接入</strong><span>方法资料、Skills、MCP<br>生成与检查工具</span></button>
+            <button type="button" class="module" data-module="knowledge" aria-pressed="false" aria-controls="module-detail"><strong>知识展开与研讨</strong><span>内求模型 · 外求资料<br>结合内部知识库综合判断</span></button>
+            <button type="button" class="module" data-module="delivery" aria-pressed="false" aria-controls="module-detail"><strong>交付与验证</strong><span>文档、Demo 与项目增量<br>按本次范围检查结果</span></button>
+          </div>
+          <p class="diagram-caption">连线表示任务与结果的往返。初版可以由同一个 Agent 承担这些职责，专业工具按实际任务接入。</p>
+        </div>
+        <aside class="detail" id="module-detail" aria-live="polite" aria-atomic="true">
+          <div class="detail-heading"><p class="detail-kicker">当前模块</p><h3 id="module-title">任务编排</h3><p class="muted" id="module-summary"></p></div>
+          <div class="detail-block"><h4>接收的信息</h4><p id="module-input"></p></div>
+          <div class="detail-block"><h4>负责的工作</h4><ul id="module-duties"></ul></div>
+          <div class="detail-block"><h4>交给下游</h4><p id="module-output"></p></div>
+          <div class="detail-block"><h4>与其他模块的协作</h4><p id="module-collaboration"></p></div>
+        </aside>
+      </div>
+      <div class="collaboration-note">
+        <div><h3>两种知识策略共同服务交付</h3><p>成熟需求默认先调动模型知识，时效性或陌生问题提高检索比重。研讨和直接交付都使用这套判断。</p></div>
+        <div><h3>调用能力随任务发生</h3><p>Agent 根据当前缺口选择方法和工具。能力目录提供用途与调用条件，完整指令和资料按需读取。</p></div>
+        <div><h3>内部知识库全程参与</h3><p>两条路径都先检索自己的知识库。个人经验、既有决定和材料提供背景，采纳的新知识与实际结果再回到所属记录。</p></div>
+      </div>
+    </section>
+
+    <section class="section knowledge-section" id="knowledge-sources" aria-labelledby="knowledge-sources-title">
+      <div class="section-head"><div><h2 id="knowledge-sources-title">内求模型，外求资料，共同形成方案</h2><p>知识研讨内部包括模型知识展开、外部研究和综合判断。内部知识库为两条路径提供项目背景、个人经验和已有依据。</p></div></div>
+      <div class="strategy-controls" role="group" aria-label="选择知识工作的主次策略">
+        <button type="button" class="strategy-choice" data-strategy="model" aria-pressed="true" aria-controls="knowledge-map">模型为主 · 搜索为辅</button>
+        <button type="button" class="strategy-choice" data-strategy="search" aria-pressed="false" aria-controls="knowledge-map">搜索为主 · 模型为辅</button>
+      </div>
+      <p class="strategy-description" id="strategy-description" aria-live="polite"></p>
+      <div class="knowledge-map" id="knowledge-map">
+        <div class="wiki-foundation"><h3>先检索自己的知识库</h3><p>读取个人经验、项目决定和有关原始材料，再按需展开 LLM Wiki 中的相关内容。新项目也可以复用个人经验，尚无记录时从当前材料开始。</p></div>
+        <div class="down-arrow" aria-hidden="true">↓</div>
+        <div class="source-lanes" id="source-lanes">
+          <div class="source-lane" id="model-source" data-primary="true"><span class="source-stage" id="model-stage"></span><h3>内求 · 模型已有知识</h3><p>沿角色、目标、对象、完整流程、状态、业务规则与异常情况展开。通过典型场景和反例检查，补齐模型给出的方案。</p><p class="source-role" id="model-role"></p></div>
+          <div class="source-link" id="source-link"><span id="source-link-label">针对性核对</span><span class="source-arrow" aria-hidden="true">→</span></div>
+          <div class="source-lane" id="search-source" data-primary="false"><span class="source-stage" id="search-stage"></span><h3>外求 · 互联网与外部资料</h3><p>按具体问题查找产品文档、竞品流程、用户反馈和已有调研。保留来源、日期、适用对象及矛盾，补充当前事实与真实需求线索。</p><p class="source-role" id="search-role"></p></div>
+        </div>
+        <div class="down-arrow" aria-hidden="true">↓</div>
+        <div class="synthesis"><h3>综合判断与研讨</h3><p>把模型候选方案、外部证据和知识库记录放到同一业务问题下比较，形成适合当前目标的推荐、依据和待定事项。</p><div class="synthesis-rules"><div><strong>保留信息来源</strong><p>区分模型建议、外部观察和已采纳的项目决定。用户反馈同时保留样本与场景。</p></div><div><strong>处理矛盾与缺口</strong><p>按相关性、时效性和直接证据核对。可靠事实能够修正模型判断，旧决定被修订时保留理由。</p></div><div><strong>控制用户认知负担</strong><p>Agent 负责展开、比较和推荐。向你呈现影响结果的取舍，也支持按你的意愿深入讨论。</p></div></div></div>
+        <div class="down-arrow" aria-hidden="true">↓</div>
+        <div class="knowledge-output"><h3>用于研讨或直接交付，再进入下一轮</h3><p>研讨时展示可选择的方案与依据，直接交付时带着必要判断完成产出。长期项目持续回写已采纳的知识、决定和验证状态，临时任务保留本次材料，转为长期项目时再纳入项目知识库。</p></div>
+      </div>
+      <p class="strategy-example" id="strategy-example" aria-live="polite"></p>
+      <p class="strategy-example"><strong>主次按子问题调整。</strong>商城通用下单流程可以先由模型展开，某个平台当前的会员规则可以先查资料。策略选择参考知识缺口、时效性、矛盾和实测表现。任务需要当前事实时安排查证，来源不足的内容保持待核实。</p>
+    </section>
+
+    <section class="section workflow-section" id="workflows" aria-labelledby="workflows-title">
+      <div class="section-head"><div><h2 id="workflows-title">同一套架构，如何处理不同场景</h2><p>互动方式、交付范围和知识主次是三个独立维度。下面任一场景都可以使用上方的两种知识策略，内部知识库始终参与。</p></div></div>
+      <div class="scope-matrix" role="group" aria-label="选择互动方式与交付范围的组合">
+        <span aria-hidden="true"></span><span class="axis-title column-title">临时 Demo</span><span class="axis-title column-title">持续项目</span>
+        <span class="axis-title">深度研讨</span>
+        <button type="button" class="scenario" data-scenario="discuss-demo" aria-pressed="true"><strong>先聊清楚，再做 Demo</strong><span>把成熟方案展开，选出要演示的部分</span></button>
+        <button type="button" class="scenario" data-scenario="discuss-project" aria-pressed="false"><strong>围绕已有项目研讨</strong><span>带着已有决定，深入讨论本次调整</span></button>
+        <span class="axis-title">直接交付</span>
+        <button type="button" class="scenario" data-scenario="quick-demo" aria-pressed="false"><strong>直接给我一个 Demo</strong><span>按本次范围生成，完成必要检查</span></button>
+        <button type="button" class="scenario" data-scenario="quick-project" aria-pressed="false"><strong>直接更新已有项目</strong><span>恢复上下文，完成增量变更与回写</span></button>
+      </div>
+      <div class="continuation" role="group" aria-label="查看跨轮次接续场景">
+        <span>接着做下去</span>
+        <button type="button" class="scenario" data-scenario="handoff" aria-pressed="false">换一个模型继续</button>
+        <button type="button" class="scenario" data-scenario="promote" aria-pressed="false">把 Demo 纳入长期项目</button>
+      </div>
+      <div class="flow-player">
+        <div class="flow-heading"><div><h3 id="flow-title"></h3><p id="flow-request"></p></div><span class="step-status" id="step-status"></span></div>
+        <p class="flow-knowledge" id="flow-knowledge" aria-live="polite"></p>
+        <ol class="step-list" id="step-list" aria-label="当前场景的工作步骤"></ol>
+        <div class="step-body" aria-live="polite" aria-atomic="true">
+          <div><span class="module-tag" id="step-module"></span><h4 id="step-title"></h4><p id="step-description"></p></div>
+          <dl class="io-list"><div class="io-row"><dt>输入</dt><dd id="step-input"></dd></div><div class="io-row"><dt>产出</dt><dd id="step-output"></dd></div><div class="io-row"><dt>下一步如何接上</dt><dd id="step-next"></dd></div></dl>
+        </div>
+        <div class="flow-footer"><p id="flow-result"></p><div class="flow-controls"><button type="button" class="button" id="previous-step">上一步</button><button type="button" class="button primary" id="next-step">下一步</button></div></div>
+      </div>
+      <noscript><p>启用 JavaScript 后可切换模块与场景。基本流程为读取背景、确定范围、展开知识、按需交付、检查结果和保存本次变化。</p></noscript>
+    </section>
+
+    <section class="section" id="memory" aria-labelledby="memory-title">
+      <div class="section-head"><div><h2 id="memory-title">让下一轮工作有据可接</h2><p>采用个人可编辑的文件组织知识。新模型先读取简短概览，再沿来源链接查阅相关决定、原始材料和实际成果。</p></div></div>
+      <div class="memory-layout">
+        <div class="memory-list">
+          <div class="memory-item"><h3>个人知识</h3><p>记录表达偏好、常用方法和经过整理的跨项目经验。通用品类知识由模型按需展开，反复使用或经过纠错的内容可以沉淀。</p></div>
+          <div class="memory-item"><h3>项目记忆</h3><p>保存目标、范围、业务规则、已采纳决定及理由。当前概览指向相关原文，变更记录说明哪条决定替代了哪条旧决定。</p></div>
+          <div class="memory-item"><h3>原始材料与交付物</h3><p>访谈、链接、现有代码、规格和原型保留来源。已决定、已实现、已验证分别记录，模型提出的建议带有明确状态。</p></div>
+          <div class="memory-item"><h3>每轮结束时的接续信息</h3><p>写清本次变化、实际完成情况、未决问题和下一步。临时 Demo 可继续修改、结束任务，也可在你决定后纳入长期项目。</p></div>
+        </div>
+        <div class="memory-example">
+          <h3>商城项目 · 当前概览</h3><p class="example-caption">以下是记忆结构示例，用于说明新模型会读到什么。</p>
+          <dl>
+            <div class="record"><dt>目标</dt><dd>验证单商家商城的购买流程。</dd></div>
+            <div class="record"><dt>已决定</dt><dd>首版采用单商家，用户先完成选购和下单。</dd></div>
+            <div class="record"><dt>理由</dt><dd>本轮重点是验证购买体验，商家入驻另列后续议题。</dd></div>
+            <div class="record"><dt>已验证</dt><dd>演示中的商品选择、购物车和模拟下单能够连贯操作。</dd></div>
+            <div class="record"><dt>待处理</dt><dd>会员价与优惠券叠加规则仍需确定。</dd></div>
+            <div class="record"><dt>原始依据</dt><dd>相关讨论记录、已采纳的方案和对应原型版本。</dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="memory-rule">Demo 转入长期项目时，需要重新核对样例数据、临时推断和演示范围。决定、实现与验证的记录随着实际进展分别更新。</p>
+    </section>
+
+    <section class="section" id="upgrade" aria-labelledby="upgrade-title">
+      <div class="section-head"><div><h2 id="upgrade-title">当前项目如何升级到这套架构</h2><p>保留已有的追溯关系、增量更新和质量检查，把它们放进新的工作范围与记忆机制里。</p></div></div>
+      <table class="upgrade-table">
+        <thead><tr><th scope="col">当前基础</th><th scope="col">建议升级</th><th scope="col">对应的使用变化</th></tr></thead>
+        <tbody>
+          <tr><td><code>pm-refine</code> 的逐维澄清</td><td>结合内部知识库，组织模型知识展开、外部研究与综合判断。</td><td>说“我要商城”时，先获得成熟方案，按知识缺口补充外部资料，再讨论自己的差异。</td></tr>
+          <tr><td><code>pm-need</code> 的流程组织</td><td>任务编排分别识别互动方式、交付范围和知识主次。</td><td>研讨和直接交付都可以调整模型与检索的主次，沿用当前项目背景。</td></tr>
+          <tr><td>PMContext 与交接记录</td><td>演进为项目概览、决定记录、原始材料和成果之间的可追溯关系。</td><td>新会话、新模型可以恢复已经采用的方案及其理由。</td></tr>
+          <tr><td>现有 Skill 工具箱</td><td>方法资料、专业流程与工具形成按需能力目录，保留项通过真实任务对照评估确定。</td><td>从自然语言任务进入，Agent 根据需要读取方法或调用工具。</td></tr>
+          <tr><td>自动链路的固定产物检查</td><td>按本次约定的交付范围选择检查项，复用内容、交互与追溯检查。</td><td>一页 Demo 检查这一页的内容和操作，项目更新检查受影响的规则与成果。</td></tr>
+          <tr><td>原有增量更新与下游刷新</td><td>依据变更影响更新相关规格、原型和汇总，记录实际完成状态。</td><td>每次反馈都能进入下一轮，过时的相关成果有明确标记。</td></tr>
+        </tbody>
+      </table>
+      <div class="build-order"><h3>第一阶段先贯通一次完整循环</h3><p>用一个商城任务贯通知识展开、范围确定、交付检查、记忆回写和再次修改。然后用换模型接续、Demo 转长期项目验证记忆与边界，再逐步迁移旧能力、补充连接器与工作台。</p><p>验收关注任务结果、范围遵守和上下文接续，并与原生 Agent、现有 PMSkill 的同题表现对照。</p></div>
+    </section>
+
+    <section class="section" aria-labelledby="references-title">
+      <div class="section-head"><div><h2 id="references-title">调研中的做法落到哪里</h2><p>采用方式与固定来源已纳入 D2 完整设计，当前实现与验收结果见项目进度。</p></div></div>
+      <div class="reference-grid">
+        <div><h3>方法按需调用</h3><p>参考成熟方法的组织、适用条件和自然语言入口，用于知识研讨与能力接入。</p><a href="https://github.com/phuryn/pm-skills" target="_blank" rel="noopener noreferrer">PM Skills</a> · <a href="https://github.com/deanpeters/Product-Manager-Skills" target="_blank" rel="noopener noreferrer">Dean Peters</a></div>
+        <div><h3>个人可维护的记忆</h3><p>参考项目背景、决定理由、原始资料与整理后知识之间的连接，用于项目接续。</p><a href="https://github.com/phuryn/pm-brain" target="_blank" rel="noopener noreferrer">PM Brain</a> · <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank" rel="noopener noreferrer">LLM Wiki</a> · <a href="https://help.obsidian.md/Files+and+folders/How+Obsidian+stores+data" target="_blank" rel="noopener noreferrer">Obsidian</a></div>
+        <div><h3>持续对照规格与成果</h3><p>参考从现有材料进入任务，以及交付后更新规格的方式，用于已有项目迭代。</p><a href="https://www.chatprd.ai/docs/mcp-model-context-protocol-integration" target="_blank" rel="noopener noreferrer">ChatPRD</a> · <a href="https://github.com/anthropics/knowledge-work-plugins/tree/main/product-management" target="_blank" rel="noopener noreferrer">Anthropic 产品管理插件</a></div>
+      </div>
+    </section>
+    <footer><p>PM Studio 2.0 · 架构与工作流 · 2026-12-02</p><p>本页演示已讨论的职责和工作流。Rust 选型、运行边界和分阶段迁移见改造方案。外部参考依据公开资料，竞品效果尚未进行统一实跑。</p><p><a href="pm-studio-upgrade-plan.html">查看 2.0 改造方案</a> · <a href="pm-tools-research-2026-12-02.md">查看调研记录</a> · <a href="../ROADMAP.md">查看当前仓库状态</a></p></footer>
+  </main>
+  <script>
+    'use strict';
+    const modules = {
+      workspace: {
+        name: '项目工作区',
+        summary: '管理当前项目的身份、文件范围、内容修订和可靠提交，用户从现有 Agent 进入工作区。',
+        input: '项目路径、维护模式、领域模块准备的变更及基础修订。',
+        duties: ['读取项目配置和实际文件，明确 Demo 与持续项目范围。', '统一执行路径检查、锁、修订核对和可恢复提交。', '支持旧材料导入与 Demo 转为持续项目。'],
+        output: '当前项目快照、变更预览、提交回执或具体冲突。',
+        collaboration: '向任务和业务模块提供工作区状态，接收已校验的领域变更并统一提交。'
+      },
+      orchestrator: {
+        name: '任务编排',
+        summary: '确定本轮要做什么、做到哪里，并组织各个模块接着工作。',
+        input: '用户意图、当前项目概览、已有材料和可用能力。',
+        duties: ['分别识别互动方式、交付范围和知识主次。', '两条知识路径都检索内部知识库，按子问题安排模型展开与外部研究。', '协调综合判断、交付检查与记忆更新，处理失败与重试。'],
+        output: '当前任务的范围与流程，以及包含真实完成情况的结果。',
+        collaboration: '读取知识与记忆，选择能力，衔接研讨和交付。发现会改变结果的歧义时提出具体问题。'
+      },
+      knowledge: {
+        name: '知识展开与研讨',
+        summary: '组织内求模型、外求资料和综合判断，用内部知识库提供背景，形成适合当前目标的方案。',
+        input: '用户目标、模型已有知识、外部材料与内部知识库中的项目依据。',
+        duties: ['内求展开角色、对象、流程、规则和异常，并用场景与反例检查。', '外求针对具体问题获取材料，保留来源、日期和适用范围。', '综合候选方案、外部证据与已有决定，处理冲突并给出推荐。'],
+        output: '有来源区分的候选方案、选择理由、业务规则和待核实内容。',
+        collaboration: '任务编排确定模型与搜索的主次，能力接入执行检索，知识库提供项目背景。结论用于研讨或交付，采纳后持续回写。'
+      },
+      delivery: {
+        name: '交付与验证',
+        summary: '依据本次范围生成可用成果，并检查内容、行为和相关一致性。',
+        input: '本次范围、已采用规则、验收条件，以及已有规格、原型或代码。',
+        duties: ['制作所需的文档、Demo 或已有项目增量。', '依据影响范围更新相关成果，保留它们与业务依据的联系。', '检查本次交付，修复失败项，记录已完成与未完成的部分。'],
+        output: '经过相应检查的交付物、变更说明和实际验证结果。',
+        collaboration: '通过任务编排调用生成与检查工具。业务问题回到研讨，实际结果按任务范围进入项目记录。'
+      },
+      memory: {
+        name: '知识与记忆',
+        summary: '由个人维护的内部知识库，为模型主导和搜索主导两条路径提供可追溯上下文。',
+        input: '原始材料、已采纳决定及理由、交付物和真实工作状态。',
+        duties: ['每次知识工作先检索个人经验与当前项目资料，必要时展开原文。', '项目概览链接到规则、决定、模型建议、外部材料与成果。', '保存采纳理由和来源日期，区分建议、已决定、已实现和已验证。'],
+        output: '开始任务所需的简短概览，以及按需展开的相关原文。',
+        collaboration: '通过任务编排向两条知识路径提供背景，并接收经过整理的增量。保留原始出处，过时与冲突内容有显式记录。'
+      },
+      capabilities: {
+        name: '能力接入',
+        summary: '让 Agent 根据任务发现、读取和调用合适的方法与工具。',
+        input: '当前任务的能力缺口、可用连接器、项目配置和权限范围。',
+        duties: ['提供精简的用途与调用条件索引，详细方法按需加载。', '通过 MCP 等接口访问外部材料与工具，复用已有检查脚本。', '缺少必要能力时给出具体接入方式，安装状态与调用状态分别记录。'],
+        output: '可调用的能力、取得的材料，以及真实执行结果或失败原因。',
+        collaboration: '由任务编排提出需求，服务研讨和交付。能力发现、安装与运行的策略由 PM Studio 和宿主环境共同承担。'
+      }
+    };
+
+    const scenarios = {
+      'discuss-demo': {
+        title: '先讨论商城，再做一个 Demo',
+        request: '“我想做一个商城，先把常见做法给我展开，再选一部分演示。”',
+        result: '本次成果是选定范围的 Demo。后续可以继续修改、结束任务，或把它纳入长期项目。',
+        steps: [
+          { module: 'orchestrator', title: '读取背景与范围', description: '先检索个人经验和已有项目资料，识别本轮研讨重点与临时演示范围。', input: '商城想法、演示对象、已有约束与内部知识库。', output: '本轮背景、预期范围和知识工作重点。', next: '把目标、约束与知识主次交给知识研讨。' },
+          { module: 'knowledge', title: '综合形成方案', description: '按所选主次调动模型知识和外部材料，结合已有记录，形成商品、下单、履约等业务结构与主要选择。', input: '用户目标、模型候选方案、检索材料和知识库依据。', output: '推荐的起步方案、来源依据与值得比较的差异。', next: '由你指出想深入或偏离目标的地方，知识缺口继续展开或检索。' },
+          { module: 'knowledge', title: '收敛演示范围', description: '把讨论收敛到这次需要的页面和行为，例如商品选择、购物车和模拟下单。', input: '你对候选方案的选择与补充。', output: '已采纳取舍、临时假设和演示完成条件。', next: '任务编排把选定范围交给交付模块。' },
+          { module: 'delivery', title: '制作并检查', description: '按选定范围制作 Demo，调用适合的生成与检查工具，核对页面内容和关键操作。', input: '页面范围、业务规则与完成条件。', output: '可打开、可操作的 Demo，以及检查结果。', next: '把交付物和必要说明带回工作区。' },
+          { module: 'workspace', title: '决定如何继续', description: '你可以直接反馈并继续改，也可以结束任务。决定长期维护时，再把相关材料纳入项目。', input: '当前 Demo、关键假设和你的反馈。', output: '本次成果及下一步选择。', next: '下一轮从当前成果继续，范围变化交给任务编排。' }
+        ]
+      },
+      'discuss-project': {
+        title: '围绕已有商城讨论会员体系',
+        request: '“我们继续聊会员体系，结合之前商城已经确定的规则。”',
+        result: '本轮可以结束于清楚的决定与待定问题。你要求交付时，继续生成或更新相应成果。',
+        steps: [
+          { module: 'memory', title: '恢复已有背景', description: '读取项目概览，再查与会员相关的业务规则、历史决定和现有成果。', input: '当前商城项目与本轮议题。', output: '已经采用的方案、相关理由和当前进度。', next: '任务编排把这些约束带入本轮研讨。' },
+          { module: 'knowledge', title: '综合候选做法', description: '按所选主次组织模型展开和外部研究，结合知识库中的目标与决定，比较等级、积分和付费会员等候选做法。', input: '会员目标、商城现有约束、模型建议和相关资料。', output: '可讨论的方案、来源依据与主要差异。', next: '优先深入你关心且会影响结果的取舍。' },
+          { module: 'knowledge', title: '核对规则与依据', description: '讨论会员价与优惠券、退款和已有活动的关系。规则缺口由模型展开，涉及当前平台事实时查询材料。', input: '选择的方向、项目业务规则与相关证据。', output: '一致性判断、证据冲突与未决问题。', next: '把明确采纳的选择及理由交回任务编排。' },
+          { module: 'memory', title: '保存决定依据', description: '更新已采纳的决定，保留被替代方案的理由，并记录仍在讨论的内容。', input: '本轮采纳、修改与暂缓的事项。', output: '更新后的项目概览、决定与来源关系。', next: '后续会话可从这些记录继续。' },
+          { module: 'orchestrator', title: '衔接本次交付', description: '根据你的要求继续写方案、更新原型，或者结束本轮讨论。交付范围由本次意图决定。', input: '本轮决定和你希望看到的结果。', output: '具体交付任务或下一轮讨论起点。', next: '进入交付与验证，或留在工作区继续交流。' }
+        ]
+      },
+      'quick-demo': {
+        title: '直接生成一页商城 Demo',
+        request: '“直接给我一个商城首页 Demo，可以筛选商品、加入购物车。”',
+        result: '按这一页的完成条件交付。重要假设随结果说明，临时任务的长期沉淀按后续需要决定。',
+        steps: [
+          { module: 'orchestrator', title: '读取背景与范围', description: '检索个人知识库中的偏好和相关经验，从请求中提取页面、关键操作和演示性质。', input: '一页商城首页要求、可用知识库与当前材料。', output: '具体交付范围、可用背景与检查项。', next: '把范围和所选知识主次交给知识研讨。' },
+          { module: 'knowledge', title: '综合形成方案', description: 'Agent 按所选主次完成模型知识展开、必要的外部研究和内部资料核对，形成页面与交互方案。', input: '页面目标、知识库记录、模型建议和所需外部资料。', output: '本次制作依据、重要假设和待核实内容。', next: '据此确定需要的制作与检查能力。' },
+          { module: 'capabilities', title: '选择可用工具', description: '选取当前环境中适合此任务的生成、预览和检查能力，必要时读取相关方法。', input: '演示要求与当前可用能力。', output: '具体执行方式及能力状态。', next: '由交付模块完成制作。' },
+          { module: 'delivery', title: '生成并验证', description: '制作这一页，检查商品内容、筛选行为、购物车操作及目标视口显示。失败项修复后重新检查。', input: '页面方案、关键操作与检查项。', output: '可运行的一页 Demo 和实际检查结果。', next: '工作区呈现成果和重要说明。' },
+          { module: 'workspace', title: '接收下一轮反馈', description: '你可以继续说“换一种布局”或“增加会员价”。当前成果成为下一轮工作的起点。', input: '交付结果与后续反馈。', output: '可继续修改的作品与任务记录。', next: '由任务编排判断下一次修改的范围。' }
+        ]
+      },
+      'quick-project': {
+        title: '直接给已有商城增加会员价',
+        request: '“在现有商城里加会员价，按我们已经确认的会员规则来。”',
+        result: '交付与记忆一起进入下一轮。相关成果暂未更新或验证失败时，项目记录保留真实状态。',
+        steps: [
+          { module: 'memory', title: '读取现行规则', description: '恢复会员决定、商品展示规则和对应成果，核对哪些已实现、哪些仍待完成。', input: '当前项目与新增会员价的请求。', output: '现行依据、实现状态和相关原文。', next: '交给任务编排判断本次影响范围。' },
+          { module: 'orchestrator', title: '补齐缺口与范围', description: '评估页面、价格计算和既有规格的影响。发现知识缺口时进入知识研讨，按所选主次补充模型判断与外部证据。', input: '会员规则、现有成果、本次要求与所需补充资料。', output: '受影响内容、已采用依据和完成条件。', next: '调用需要的能力，进入增量交付。' },
+          { module: 'delivery', title: '完成增量修改', description: '基于已有成果更新会员价展示和相关行为，按变更影响同步相应规格与原型。', input: '受影响内容、现行规则和已有成果。', output: '本次变更及对应的成果版本。', next: '检查实际行为与规则是否一致。' },
+          { module: 'delivery', title: '验证与修正', description: '检查会员和普通用户状态、价格规则及受影响操作。失败时修复并重查，业务冲突交回研讨。', input: '实际变更与验收条件。', output: '验证结果、修复结果和仍需处理的事项。', next: '把真实完成情况交给记忆更新。' },
+          { module: 'memory', title: '回写项目状态', description: '更新当前概览、交付物关联和验证状态，记录本轮采用的规则与变化理由。', input: '实际交付物、检查结果和本轮决定。', output: '可供下一轮恢复的最新项目状态。', next: '用户反馈再次进入任务编排。' }
+        ]
+      },
+      handoff: {
+        title: '换一个模型，接着做商城',
+        request: '“接着上次的商城做，先告诉我现在到了哪一步。”',
+        result: '可携带的项目记录帮助恢复上下文。每次继续工作仍以原始依据和当前成果核对实际状态。',
+        steps: [
+          { module: 'workspace', title: '定位当前项目', description: '进入指定项目，并找到项目概览和已有成果入口。', input: '项目位置与继续工作的意图。', output: '本轮接续的项目归属。', next: '按项目入口读取简短概览。' },
+          { module: 'memory', title: '读取接续摘要', description: '先恢复目标、已决定内容、关键理由、当前状态和下一步。', input: '项目概览与接续信息。', output: '足够开始本轮工作的上下文。', next: '根据本轮问题继续查阅有关原文。' },
+          { module: 'orchestrator', title: '核对相关原文', description: '沿来源找到决定、规则和实际成果。记录冲突、遗漏或已过时的状态。', input: '摘要与本轮相关的原始材料。', output: '经过核对的当前状态与待解决问题。', next: '向工作区说明进度，并组织下一步任务。' },
+          { module: 'delivery', title: '继续下一项工作', description: '按照恢复的目标和规则进入本轮交付，需要进一步讨论时转入知识研讨。', input: '确认的当前状态和本轮任务范围。', output: '新的交付、问题或决定。', next: '完成后再次更新接续记录。' }
+        ]
+      },
+      promote: {
+        title: '把演示成果转为持续项目',
+        request: '“这个 Demo 我想继续做，按正式项目维护。”',
+        result: '演示成果成为项目的起步材料，业务基线和维护范围经过核对后进入持续迭代。',
+        steps: [
+          { module: 'workspace', title: '确定维护目标', description: '根据你的决定建立持续项目归属，明确接下来准备服务的用户与交付范围。', input: '现有 Demo 和长期维护意图。', output: '项目目标和持续维护范围。', next: '检查演示中哪些内容可以作为项目依据。' },
+          { module: 'knowledge', title: '核对演示假设', description: '检索内部知识库，结合模型知识与外部资料核对样例数据、模拟交互和临时推断，形成实际业务所需规则。', input: 'Demo、原有假设、真实目标与相关内外部依据。', output: '可采纳的规则、待验证假设与范围差异。', next: '把已采用的内容建立为项目基线。' },
+          { module: 'memory', title: '建立项目基线', description: '整理概览、决定理由、材料来源和成果关联，分别记录演示已完成内容与后续实现工作。', input: '采用的规则、原始 Demo 与核对结果。', output: '可持续维护的项目记录。', next: '从基线组织第一项迭代。' },
+          { module: 'orchestrator', title: '安排下一轮增量', description: '依据差距确定本轮任务，补齐必要能力，再进入交付、验证和状态回写。', input: '项目基线和下一步目标。', output: '有明确范围与完成条件的迭代任务。', next: '沿持续项目的工作流循环。' }
+        ]
+      }
+    };
+
+    const strategies = {
+      model: {
+        description: '建议默认使用。先让模型把成熟需求展开，形成推荐和关键问题，再围绕缺口、争议与当前事实做针对性检索。Agent 承担梳理工作，帮助你从完整方案中做取舍。',
+        modelStage: '主要来源 · 先展开完整方案',
+        modelRole: '商城示例中，先展开商品、购物车、订单、履约和售后，给出推荐范围与规则，再检查遗漏和异常。',
+        searchStage: '辅助来源 · 针对问题补充证据',
+        searchRole: '对关键缺口、竞品当前做法和真实用户反馈查找资料，支持或修正模型方案。',
+        link: '针对性核对',
+        example: '商城示例中，Agent 先给出一份有业务关系的候选方案，并解释推荐理由。你提出“重点做会员复购”后，再展开相应规则，对涉及当前市场做法的部分安排检索。',
+        workflow: '当前采用模型为主、搜索为辅。知识工作先检索内部知识库，再展开模型方案、针对性查证并综合判断。'
+      },
+      search: {
+        description: '适合需要当前市场证据、已有知识不足或存在关键矛盾的问题。Agent 先组织问题并查找资料，再由模型归纳需求、比较方案、补足流程和检查业务关系。',
+        modelStage: '辅助来源 · 解释证据并补齐结构',
+        modelRole: '把获得的材料归纳成需求主题与业务关系，补齐流程、状态和方案，说明证据不足的判断。',
+        searchStage: '主要来源 · 先取得相关材料',
+        searchRole: '商城示例中，先查目标用户反馈、现有竞品流程和产品资料，保留出处、日期和适用场景。',
+        link: '归纳与补全',
+        example: '商城示例中，Agent 先研究目标用户在购买、退款或会员权益上的实际反馈，再借助模型形成业务结构与方案。问题拆解、检索组织和材料比较都由 Agent 承担。',
+        workflow: '当前采用搜索为主、模型为辅。知识工作先检索内部知识库，再取得外部材料、由模型归纳补全并综合判断。'
+      }
+    };
+
+    const state = { module: 'orchestrator', scenario: 'discuss-demo', strategy: 'model', step: 0 };
+    const byId = id => document.getElementById(id);
+    const moduleButtons = [...document.querySelectorAll('[data-module]')];
+    const scenarioButtons = [...document.querySelectorAll('[data-scenario]')];
+    const strategyButtons = [...document.querySelectorAll('[data-strategy]')];
+    const diagram = byId('architecture-diagram');
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+
+    function selectStrategy(strategyId) {
+      const strategy = strategies[strategyId];
+      if (!strategy) return;
+      state.strategy = strategyId;
+      strategyButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.strategy === strategyId)));
+      byId('strategy-description').textContent = strategy.description;
+      byId('model-stage').textContent = strategy.modelStage;
+      byId('model-role').textContent = strategy.modelRole;
+      byId('search-stage').textContent = strategy.searchStage;
+      byId('search-role').textContent = strategy.searchRole;
+      byId('source-link-label').textContent = strategy.link;
+      byId('strategy-example').textContent = strategy.example;
+      byId('flow-knowledge').textContent = strategy.workflow;
+      const modelSource = byId('model-source');
+      const searchSource = byId('search-source');
+      const sourceLink = byId('source-link');
+      modelSource.dataset.primary = String(strategyId === 'model');
+      searchSource.dataset.primary = String(strategyId === 'search');
+      const sources = strategyId === 'model' ? [modelSource, sourceLink, searchSource] : [searchSource, sourceLink, modelSource];
+      byId('source-lanes').replaceChildren(...sources);
+    }
+
+    function selectModule(moduleId) {
+      const details = modules[moduleId];
+      if (!details) return;
+      state.module = moduleId;
+      moduleButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.module === moduleId)));
+      byId('module-title').textContent = details.name;
+      byId('module-summary').textContent = details.summary;
+      byId('module-input').textContent = details.input;
+      byId('module-output').textContent = details.output;
+      byId('module-collaboration').textContent = details.collaboration;
+      byId('module-duties').replaceChildren(...details.duties.map(text => {
+        const item = document.createElement('li');
+        item.textContent = text;
+        return item;
+      }));
+      drawConnections();
+    }
+
+    function nodeBounds(moduleId) {
+      const bounds = moduleButtons.find(button => button.dataset.module === moduleId).getBoundingClientRect();
+      const base = diagram.getBoundingClientRect();
+      return { left: bounds.left - base.left, right: bounds.right - base.left, top: bounds.top - base.top, bottom: bounds.bottom - base.top, x: bounds.left - base.left + bounds.width / 2, y: bounds.top - base.top + bounds.height / 2 };
+    }
+
+    function drawConnections() {
+      const bounds = diagram.getBoundingClientRect();
+      if (!bounds.width) return;
+      byId('connections').setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+      const center = nodeBounds('orchestrator');
+      const compact = window.matchMedia('(max-width: 520px)').matches;
+      const edges = [
+        { node: 'workspace', label: '意图与结果' },
+        { node: 'memory', label: '读取与回写' },
+        { node: 'capabilities', label: '按需调用' },
+        { node: 'knowledge', label: '方案与取舍' },
+        { node: 'delivery', label: '成果与反馈' }
+      ];
+      const shapes = [];
+      edges.forEach(edge => {
+        const target = nodeBounds(edge.node);
+        let path;
+        let labelX;
+        let labelY;
+        if (edge.node === 'workspace') {
+          path = `M ${target.x} ${target.bottom + 5} L ${center.x} ${center.top - 5}`;
+          labelX = center.x + 43;
+          labelY = (target.bottom + center.top) / 2 - 8;
+        } else if (edge.node === 'memory' || edge.node === 'capabilities') {
+          const leftSide = edge.node === 'memory';
+          const startX = leftSide ? center.left - 5 : center.right + 5;
+          if (compact) {
+            const outerX = leftSide ? 8 : bounds.width - 8;
+            const targetX = leftSide ? target.left - 5 : target.right + 5;
+            path = `M ${startX} ${center.y} L ${outerX} ${center.y} L ${outerX} ${target.y} L ${targetX} ${target.y}`;
+            labelX = outerX;
+            labelY = center.y;
+          } else {
+            const originX = center.x + (leftSide ? -42 : 42);
+            const routeY = center.top - 29;
+            path = `M ${originX} ${center.top - 5} L ${originX} ${routeY} L ${target.x} ${routeY} L ${target.x} ${target.top - 5}`;
+            labelX = (originX + target.x) / 2;
+            labelY = routeY - 9;
+          }
+        } else {
+          const startX = center.x + (edge.node === 'knowledge' ? -26 : 26);
+          const startY = center.bottom + 5;
+          const endY = target.top - 5;
+          const middleY = (startY + endY) / 2;
+          path = `M ${startX} ${startY} C ${startX} ${middleY}, ${target.x} ${middleY}, ${target.x} ${endY}`;
+          labelX = (startX + target.x) / 2 + (edge.node === 'knowledge' ? -30 : 30);
+          labelY = middleY + 4;
+        }
+        const active = state.module === 'orchestrator' || state.module === edge.node;
+        const connector = document.createElementNS(svgNamespace, 'path');
+        connector.setAttribute('d', path);
+        connector.setAttribute('class', active ? 'connection active' : 'connection');
+        connector.setAttribute('marker-start', `url(#arrow-${active ? 'active' : 'normal'})`);
+        connector.setAttribute('marker-end', `url(#arrow-${active ? 'active' : 'normal'})`);
+        connector.dataset.node = edge.node;
+        const label = document.createElementNS(svgNamespace, 'text');
+        label.setAttribute('x', labelX);
+        label.setAttribute('y', labelY);
+        label.setAttribute('class', 'connector-label');
+        label.textContent = edge.label;
+        shapes.push(connector, label);
+      });
+      byId('edge-layer').replaceChildren(...shapes);
+    }
+
+    function renderStep() {
+      const flow = scenarios[state.scenario];
+      const step = flow.steps[state.step];
+      byId('step-status').textContent = `步骤 ${state.step + 1} / ${flow.steps.length}`;
+      document.querySelectorAll('[data-step]').forEach(button => {
+        if (Number(button.dataset.step) === state.step) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+      byId('step-module').textContent = modules[step.module].name;
+      byId('step-title').textContent = step.title;
+      byId('step-description').textContent = step.description;
+      byId('step-input').textContent = step.input;
+      byId('step-output').textContent = step.output;
+      byId('step-next').textContent = step.next;
+      byId('previous-step').disabled = state.step === 0;
+      byId('next-step').disabled = state.step === flow.steps.length - 1;
+      selectModule(step.module);
+    }
+
+    function selectScenario(scenarioId) {
+      const flow = scenarios[scenarioId];
+      if (!flow) return;
+      state.scenario = scenarioId;
+      state.step = 0;
+      scenarioButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scenario === scenarioId)));
+      byId('flow-title').textContent = flow.title;
+      byId('flow-request').textContent = flow.request;
+      byId('flow-result').textContent = flow.result;
+      const list = byId('step-list');
+      list.style.setProperty('--step-count', flow.steps.length);
+      list.replaceChildren(...flow.steps.map((step, index) => {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'step-button';
+        button.dataset.step = String(index);
+        button.setAttribute('aria-label', `第 ${index + 1} 步，${step.title}`);
+        const number = document.createElement('span');
+        number.className = 'step-number';
+        number.textContent = `步骤 ${index + 1}`;
+        const title = document.createElement('strong');
+        title.textContent = step.title;
+        button.append(number, title);
+        item.append(button);
+        return item;
+      }));
+      renderStep();
+    }
+
+    const listeners = new AbortController();
+    const eventOptions = { signal: listeners.signal };
+    moduleButtons.forEach(button => button.addEventListener('click', () => selectModule(button.dataset.module), eventOptions));
+    scenarioButtons.forEach(button => button.addEventListener('click', () => selectScenario(button.dataset.scenario), eventOptions));
+    strategyButtons.forEach(button => button.addEventListener('click', () => selectStrategy(button.dataset.strategy), eventOptions));
+    byId('step-list').addEventListener('click', event => {
+      const button = event.target.closest('[data-step]');
+      if (!button) return;
+      state.step = Number(button.dataset.step);
+      renderStep();
+    }, eventOptions);
+    byId('previous-step').addEventListener('click', () => {
+      if (state.step > 0) { state.step -= 1; renderStep(); }
+    }, eventOptions);
+    byId('next-step').addEventListener('click', () => {
+      if (state.step < scenarios[state.scenario].steps.length - 1) { state.step += 1; renderStep(); }
+    }, eventOptions);
+
+    const observer = new ResizeObserver(drawConnections);
+    observer.observe(diagram);
+    window.addEventListener('pagehide', event => {
+      observer.disconnect();
+      if (!event.persisted) listeners.abort();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) observer.observe(diagram);
+    });
+    selectStrategy(state.strategy);
+    selectScenario(state.scenario);
+    selectModule('orchestrator');
+  </script>
+</body>
+</html>

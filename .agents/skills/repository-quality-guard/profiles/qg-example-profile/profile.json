@@ -1,0 +1,32 @@
+{
+  "schema": "repository-quality-guard/profile-v1",
+  "name": "qg-example-profile",
+  "version": "1",
+  "entrypoint": "extension.py",
+  "rules": {
+    "levels": {
+      "QG203": "BLOCKER",
+      "QG205": "SEMANTIC"
+    },
+    "disable": []
+  },
+  "nonblocking_paths": [
+    "tests/**",
+    "tools/tracing.py"
+  ],
+  "test_baseline_passthrough_paths": [
+    "tools/tracing.py"
+  ],
+  "settings": {
+    "state_contract_path": "app/runtime/state.py",
+    "state_contract_type": "RuntimeState",
+    "adapter_path": "app/model_adapter.py",
+    "adapter_type": "ModelAdapter"
+  },
+  "commit_policy": {
+    "subject_regex": "^(?:fix|feature|perf|refactor|test|docs|chore|build|release|revert)(?:\\([^)]+\\))?:\\s+.*[\\u4e00-\\u9fff].*$",
+    "subject_example": "fix: 修复问题",
+    "min_body_bullets": 2,
+    "body_bullet_regex": "^- .*[\\u4e00-\\u9fff].*$"
+  }
+}

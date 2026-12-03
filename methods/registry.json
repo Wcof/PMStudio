@@ -1,0 +1,1520 @@
+[
+  {
+    "id": "workspace-setup",
+    "version": "2.0.0",
+    "module": "M1",
+    "description": "重构配置，统一根目录。确认工作区路径、名称和维护范围，读取已有项目配置。 登记用户指定的个人知识根，检查是否为独立目录。 通过 project_open 初始化，核验项目修订和目录。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-setup"
+    ],
+    "outputs": [
+      "workspace 配置与导入"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/setup/pm-setup/SKILL.md@4e87e95",
+    "path": "methods/workspace-setup/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/workspace-setup/references/v1-source.md"
+      },
+      {
+        "id": "setup-walkthrough.md",
+        "description": "业务结构、字段或示例参考 setup-walkthrough",
+        "path": "methods/workspace-setup/references/setup-walkthrough.md"
+      }
+    ]
+  },
+  {
+    "id": "task-orchestration",
+    "version": "2.0.0",
+    "module": "M2",
+    "description": "升级三维任务与自然语言路由。从用户表述填写目标、互动方式、交付范围和知识主次。 检索当前决定与来源，按 NextAction 推进。 逐阶段保存真实结果，交付按契约检查后结束。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-need"
+    ],
+    "outputs": [
+      "TaskContract 与阶段协调"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-need/SKILL.md@4e87e95",
+    "path": "methods/task-orchestration/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/task-orchestration/references/v1-source.md"
+      },
+      {
+        "id": "pipeline-example.md",
+        "description": "业务结构、字段或示例参考 pipeline-example",
+        "path": "methods/task-orchestration/references/pipeline-example.md"
+      },
+      {
+        "id": "v1-pinned.md",
+        "description": "V1 历史约束的迁移依据",
+        "path": "methods/task-orchestration/references/v1-pinned.md"
+      }
+    ]
+  },
+  {
+    "id": "task-collaboration",
+    "version": "2.0.0",
+    "module": "M2",
+    "description": "重构输入输出与状态记录。列出任务依赖，确定可独立执行的子任务及允许写入范围。 为子任务提供来源、输入修订、明确交付和失败条件。 收集实际结果，核对输入是否过期并解决合并冲突。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-parallel"
+    ],
+    "outputs": [
+      "宿主任务协作说明"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-parallel/SKILL.md@4e87e95",
+    "path": "methods/task-collaboration/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/task-collaboration/references/v1-source.md"
+      },
+      {
+        "id": "parallel-example.md",
+        "description": "业务结构、字段或示例参考 parallel-example",
+        "path": "methods/task-collaboration/references/parallel-example.md"
+      }
+    ]
+  },
+  {
+    "id": "conflict-recovery",
+    "version": "2.0.0",
+    "module": "M2",
+    "description": "重构依赖影响，使用实际错误。定位实际错误、输入修订及受影响依赖。 保留当前差异，只重新生成失效的阶段或产物。 重跑相应检查，记录未恢复项及重试条件。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-conflict-resolver"
+    ],
+    "outputs": [
+      "局部恢复与重试协议"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/utility/pm-conflict-resolver/SKILL.md@4e87e95",
+    "path": "methods/conflict-recovery/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/conflict-recovery/references/v1-source.md"
+      },
+      {
+        "id": "conflict-example.md",
+        "description": "业务结构、字段或示例参考 conflict-example",
+        "path": "methods/conflict-recovery/references/conflict-example.md"
+      },
+      {
+        "id": "v1-pinned.md",
+        "description": "V1 历史约束的迁移依据",
+        "path": "methods/conflict-recovery/references/v1-pinned.md"
+      }
+    ]
+  },
+  {
+    "id": "context-intake",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "升级内部优先、来源与去重。先检索项目知识、决定和用户指定的个人知识库。 读取相关代码、资料、原始文档和已授权外部来源。 按内容摘要去重，记录来源定位、获取时间及缺口。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-collect"
+    ],
+    "outputs": [
+      "context-intake 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-collect/SKILL.md@4e87e95",
+    "path": "methods/context-intake/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/context-intake/references/v1-source.md"
+      },
+      {
+        "id": "scan-recipes.md",
+        "description": "业务结构、字段或示例参考 scan-recipes",
+        "path": "methods/context-intake/references/scan-recipes.md"
+      }
+    ]
+  },
+  {
+    "id": "knowledge-expansion",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "重构内求、外求与综合。按领域展开角色、实体、流程、状态、规则、异常和常见取舍。 依据知识主次开展外部研究，保留模型推断和实际观察来源。 综合项目差异，给出推荐、理由、适用条件和未决问题。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-refine"
+    ],
+    "outputs": [
+      "knowledge-expansion / synthesis 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-refine/SKILL.md@4e87e95",
+    "path": "methods/knowledge-expansion/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/knowledge-expansion/references/v1-source.md"
+      },
+      {
+        "id": "decision-deps-tree.md",
+        "description": "业务结构、字段或示例参考 decision-deps-tree",
+        "path": "methods/knowledge-expansion/references/decision-deps-tree.md"
+      },
+      {
+        "id": "inference-dimensions.md",
+        "description": "业务结构、字段或示例参考 inference-dimensions",
+        "path": "methods/knowledge-expansion/references/inference-dimensions.md"
+      },
+      {
+        "id": "pm-context-template.md",
+        "description": "业务结构、字段或示例参考 pm-context-template",
+        "path": "methods/knowledge-expansion/references/pm-context-template.md"
+      },
+      {
+        "id": "priority-frameworks.md",
+        "description": "业务结构、字段或示例参考 priority-frameworks",
+        "path": "methods/knowledge-expansion/references/priority-frameworks.md"
+      },
+      {
+        "id": "v1-pinned.md",
+        "description": "V1 历史约束的迁移依据",
+        "path": "methods/knowledge-expansion/references/v1-pinned.md"
+      }
+    ]
+  },
+  {
+    "id": "assumption-review",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "保留质询能力，按任务选用。识别决定中依赖的关键假设和失败后果。 针对每个关键假设给出反例或反证条件。 区分可自行核验的信息和需要用户决定的方向。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-grill"
+    ],
+    "outputs": [
+      "assumption-review 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-grill/SKILL.md@4e87e95",
+    "path": "methods/assumption-review/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/assumption-review/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "assumption-analysis",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "升级证据与风险状态。从用户、价值、可用性、可行性和商业约束列出假设。 按不确定性与失败影响排序，引用已有依据。 提出成本可控的验证方法、判断阈值和停止条件。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-assumption"
+    ],
+    "outputs": [
+      "assumption-analysis 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-assumption/SKILL.md@4e87e95",
+    "path": "methods/assumption-analysis/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/assumption-analysis/references/v1-source.md"
+      },
+      {
+        "id": "assumption-example.md",
+        "description": "业务结构、字段或示例参考 assumption-example",
+        "path": "methods/assumption-analysis/references/assumption-example.md"
+      }
+    ]
+  },
+  {
+    "id": "option-generation",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "结合成熟模式与项目差异。读取目标、成熟产品模式与约束。 从流程、交互、商业模式和实现范围产生可区分的方案。 比较适用条件、代价与验证方式，推荐可交付方案。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-ideation"
+    ],
+    "outputs": [
+      "option-generation 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-ideation/SKILL.md@4e87e95",
+    "path": "methods/option-generation/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/option-generation/references/v1-source.md"
+      },
+      {
+        "id": "ideation-example.md",
+        "description": "业务结构、字段或示例参考 ideation-example",
+        "path": "methods/option-generation/references/ideation-example.md"
+      }
+    ]
+  },
+  {
+    "id": "interview-design",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "保留访谈设计，输出关联来源。明确目标用户、研究问题与现有假设。 围绕近期真实经历设计开放问题，避免暗示答案。 规划记录、招募与归纳方式，分离原话和研究者推断。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-interview"
+    ],
+    "outputs": [
+      "interview-design 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-interview/SKILL.md@4e87e95",
+    "path": "methods/interview-design/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/interview-design/references/v1-source.md"
+      },
+      {
+        "id": "interview-example.md",
+        "description": "业务结构、字段或示例参考 interview-example",
+        "path": "methods/interview-design/references/interview-example.md"
+      },
+      {
+        "id": "interview-templates.md",
+        "description": "业务结构、字段或示例参考 interview-templates",
+        "path": "methods/interview-design/references/interview-templates.md"
+      }
+    ]
+  },
+  {
+    "id": "market-research",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "升级日期、对象、证据与检索目标。界定市场、地域、时间和目标群体。 收集官方产品资料、用户反馈和可核验规模数据。 区分 TAM、SAM、SOM 估算假设，输出竞品差异和证据局限。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-market"
+    ],
+    "outputs": [
+      "market-research 方法"
+    ],
+    "capabilities": [
+      "search"
+    ],
+    "source": "V1:skills/discovery/pm-market/SKILL.md@4e87e95",
+    "path": "methods/market-research/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/market-research/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "persona",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "保留角色分析，标记观察与推断。根据用户任务、情境、动机和限制建立角色。 标注访谈或行为观察来源，模型画像明确为假设。 描述关键任务、阻碍、选择标准及验证办法。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-persona"
+    ],
+    "outputs": [
+      "persona 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-persona/SKILL.md@4e87e95",
+    "path": "methods/persona/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/persona/references/v1-source.md"
+      },
+      {
+        "id": "persona-example.md",
+        "description": "业务结构、字段或示例参考 persona-example",
+        "path": "methods/persona/references/persona-example.md"
+      }
+    ]
+  },
+  {
+    "id": "business-model",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "保留商业模式分析。梳理客户、价值主张、渠道与关系。 分析活动、资源、伙伴、收入和成本。 明确各环节的假设、相互约束和验证顺序。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-businessmodel"
+    ],
+    "outputs": [
+      "business-model 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-businessmodel/SKILL.md@4e87e95",
+    "path": "methods/business-model/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/business-model/references/v1-source.md"
+      },
+      {
+        "id": "bm-example.md",
+        "description": "业务结构、字段或示例参考 bm-example",
+        "path": "methods/business-model/references/bm-example.md"
+      }
+    ]
+  },
+  {
+    "id": "strategy",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "保留战略分析，引用项目约束。确定目标、竞争范围和现有资源。 按问题选择 SWOT、五力、Ansoff 等适用方法。 形成可执行选择、放弃项、依赖条件和结果指标。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-strategy"
+    ],
+    "outputs": [
+      "strategy 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-strategy/SKILL.md@4e87e95",
+    "path": "methods/strategy/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/strategy/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "product-vision",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "保留愿景与方向，关联决定。读取长期目标、目标用户及当前决定。 描述期望改变的用户结果和产品方向。 将愿景连接到可评估的阶段结果与利益相关者沟通。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-vision"
+    ],
+    "outputs": [
+      "product-vision 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-vision/SKILL.md@4e87e95",
+    "path": "methods/product-vision/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/product-vision/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "positioning",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "保留定位与价值主张。确定用户的替代方案、选择情境与购买标准。 比较本产品差异能力及可证明价值。 形成价值主张、适用客户和支撑证据。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-positioning"
+    ],
+    "outputs": [
+      "positioning 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-positioning/SKILL.md@4e87e95",
+    "path": "methods/positioning/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/positioning/references/v1-source.md"
+      },
+      {
+        "id": "positioning-example.md",
+        "description": "业务结构、字段或示例参考 positioning-example",
+        "path": "methods/positioning/references/positioning-example.md"
+      }
+    ]
+  },
+  {
+    "id": "macro-analysis",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "时效内容关联外部来源。明确地域、行业、时间范围和产品阶段。 覆盖政治、经济、社会、技术、法律、环境六方面。 为每项趋势记录来源、影响、发生可能性和应对动作。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-pestle"
+    ],
+    "outputs": [
+      "macro-analysis 方法"
+    ],
+    "capabilities": [
+      "search"
+    ],
+    "source": "V1:skills/discovery/pm-pestle/SKILL.md@4e87e95",
+    "path": "methods/macro-analysis/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/macro-analysis/references/v1-source.md"
+      },
+      {
+        "id": "pestle-example.md",
+        "description": "业务结构、字段或示例参考 pestle-example",
+        "path": "methods/macro-analysis/references/pestle-example.md"
+      }
+    ]
+  },
+  {
+    "id": "opportunity-map",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "保留问题与机会关系。用期望用户结果定义机会树根。 将原始反馈映射为机会，连接候选解决方案。 为方案附关键假设、证据和实验，检查因果跳跃。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-ost"
+    ],
+    "outputs": [
+      "opportunity-map 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-ost/SKILL.md@4e87e95",
+    "path": "methods/opportunity-map/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/opportunity-map/references/v1-source.md"
+      },
+      {
+        "id": "ost-example.md",
+        "description": "业务结构、字段或示例参考 ost-example",
+        "path": "methods/opportunity-map/references/ost-example.md"
+      }
+    ]
+  },
+  {
+    "id": "metrics-design",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "指标口径进入项目知识。明确产品价值、用户行为与目标结果。 定义指标公式、分母、时间窗、数据源和分群。 建立结果指标与输入指标关系，检查可操纵性和护栏。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-metrics"
+    ],
+    "outputs": [
+      "metrics-design 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-metrics/SKILL.md@4e87e95",
+    "path": "methods/metrics-design/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/metrics-design/references/v1-source.md"
+      },
+      {
+        "id": "metrics-example.md",
+        "description": "业务结构、字段或示例参考 metrics-example",
+        "path": "methods/metrics-design/references/metrics-example.md"
+      }
+    ]
+  },
+  {
+    "id": "north-star-review",
+    "version": "2.0.0",
+    "module": "M3",
+    "description": "与 metrics-design 共用口径，保留深化任务。读取现有指标口径和核心用户价值。 比较候选北极星指标的价值代表性与可行动性。 连接输入指标、护栏和评估周期，记录选择理由。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-northstar"
+    ],
+    "outputs": [
+      "north-star-review 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-northstar/SKILL.md@4e87e95",
+    "path": "methods/north-star-review/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/north-star-review/references/v1-source.md"
+      },
+      {
+        "id": "northstar-example.md",
+        "description": "业务结构、字段或示例参考 northstar-example",
+        "path": "methods/north-star-review/references/northstar-example.md"
+      }
+    ]
+  },
+  {
+    "id": "spec-plan",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "按用户要求选择 PRD 视图。根据任务要求选择评审视图、工程视图或单份规格。 组织目标、角色、范围、流程、规则、异常和验收。 核对决定引用、未决假设与产物范围。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-prd"
+    ],
+    "outputs": [
+      "spec-plan 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-prd/SKILL.md@4e87e95",
+    "path": "methods/spec-plan/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/spec-plan/references/v1-source.md"
+      },
+      {
+        "id": "dual-form-example.md",
+        "description": "业务结构、字段或示例参考 dual-form-example",
+        "path": "methods/spec-plan/references/dual-form-example.md"
+      },
+      {
+        "id": "v1-pinned.md",
+        "description": "V1 历史约束的迁移依据",
+        "path": "methods/spec-plan/references/v1-pinned.md"
+      }
+    ]
+  },
+  {
+    "id": "engineering-spec",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留规则、边界和验收。把需求转为明确的字段、状态、权限和错误行为。 描述接口、依赖、约束、迁移与验收样例。 每条实现要求关联需求或决定 ID，未知信息保留状态。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-aiprd"
+    ],
+    "outputs": [
+      "engineering-spec 模板"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-aiprd/SKILL.md@4e87e95",
+    "path": "methods/engineering-spec/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/engineering-spec/references/v1-source.md"
+      },
+      {
+        "id": "agent-prd-example.md",
+        "description": "业务结构、字段或示例参考 agent-prd-example",
+        "path": "methods/engineering-spec/references/agent-prd-example.md"
+      }
+    ]
+  },
+  {
+    "id": "review-spec",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留理由与评审表达。说明用户问题、目标与选择理由。 用关键场景和流程解释范围及体验。 给出评审所需的取舍、影响、风险与验收结果。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-humanprd"
+    ],
+    "outputs": [
+      "review-spec 模板"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-humanprd/SKILL.md@4e87e95",
+    "path": "methods/review-spec/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/review-spec/references/v1-source.md"
+      },
+      {
+        "id": "human-prd-example.md",
+        "description": "业务结构、字段或示例参考 human-prd-example",
+        "path": "methods/review-spec/references/human-prd-example.md"
+      }
+    ]
+  },
+  {
+    "id": "stories",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留故事与验收引用。围绕用户角色和目标拆分可独立交付的故事。 写清触发、行为、结果和验收例子。 检查 INVEST、异常路径、权限及依赖。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-stories"
+    ],
+    "outputs": [
+      "stories 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-stories/SKILL.md@4e87e95",
+    "path": "methods/stories/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/stories/references/v1-source.md"
+      },
+      {
+        "id": "stories-example.md",
+        "description": "业务结构、字段或示例参考 stories-example",
+        "path": "methods/stories/references/stories-example.md"
+      }
+    ]
+  },
+  {
+    "id": "prototype-plan",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留设计来源、业务内容与检查。解析用户指定设计资料、框架和任务范围。 制定页面业务内容、状态、交互和追溯计划。 生成可运行原型，使用 data-trace-page 与 data-trace-ref，实际检查交互和视觉。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-sketch"
+    ],
+    "outputs": [
+      "prototype-plan 方法"
+    ],
+    "capabilities": [
+      "browser",
+      "design"
+    ],
+    "source": "V1:skills/visualization/pm-sketch/SKILL.md@4e87e95",
+    "path": "methods/prototype-plan/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/prototype-plan/references/v1-source.md"
+      },
+      {
+        "id": "design-style.md",
+        "description": "业务结构、字段或示例参考 design-style",
+        "path": "methods/prototype-plan/references/design-style.md"
+      },
+      {
+        "id": "prototype-templates.md",
+        "description": "业务结构、字段或示例参考 prototype-templates",
+        "path": "methods/prototype-plan/references/prototype-templates.md"
+      },
+      {
+        "id": "sketch-prototype-example.md",
+        "description": "业务结构、字段或示例参考 sketch-prototype-example",
+        "path": "methods/prototype-plan/references/sketch-prototype-example.md"
+      },
+      {
+        "id": "technical-design.md",
+        "description": "业务结构、字段或示例参考 technical-design",
+        "path": "methods/prototype-plan/references/technical-design.md"
+      },
+      {
+        "id": "v1-pinned.md",
+        "description": "V1 历史约束的迁移依据",
+        "path": "methods/prototype-plan/references/v1-pinned.md"
+      }
+    ]
+  },
+  {
+    "id": "information-architecture",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "使用统一领域与记录 ID。盘点用户任务、内容对象和导航入口。 建立分组、层级、命名和访问权限。 检查关键任务可达性、空态和跨页面关系。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-ia"
+    ],
+    "outputs": [
+      "information-architecture 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/visualization/pm-ia/SKILL.md@4e87e95",
+    "path": "methods/information-architecture/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/information-architecture/references/v1-source.md"
+      },
+      {
+        "id": "ia-example.md",
+        "description": "业务结构、字段或示例参考 ia-example",
+        "path": "methods/information-architecture/references/ia-example.md"
+      }
+    ]
+  },
+  {
+    "id": "process-flow",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留分支与异常流程。定义流程入口、参与者和成功结束条件。 覆盖主路径、分支、异常、取消和恢复。 将节点关联需求与实际权限，交付可阅读流程图。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-flow"
+    ],
+    "outputs": [
+      "process-flow 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/visualization/pm-flow/SKILL.md@4e87e95",
+    "path": "methods/process-flow/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/process-flow/references/v1-source.md"
+      },
+      {
+        "id": "flow-example.md",
+        "description": "业务结构、字段或示例参考 flow-example",
+        "path": "methods/process-flow/references/flow-example.md"
+      }
+    ]
+  },
+  {
+    "id": "state-model",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留实体状态与迁移条件。确定实体、状态集合和合法初始状态。 列出触发事件、前置条件、动作和迁移目标。 检查无效迁移、终态、并发和恢复行为。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-state"
+    ],
+    "outputs": [
+      "state-model 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/visualization/pm-state/SKILL.md@4e87e95",
+    "path": "methods/state-model/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/state-model/references/v1-source.md"
+      },
+      {
+        "id": "state-example.md",
+        "description": "业务结构、字段或示例参考 state-example",
+        "path": "methods/state-model/references/state-example.md"
+      }
+    ]
+  },
+  {
+    "id": "journey-map",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留触点与体验问题。以角色和实际任务划分体验阶段。 记录行为、触点、需求、困难及证据。 提出改进机会，并关联用户结果与衡量办法。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-journey"
+    ],
+    "outputs": [
+      "journey-map 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/visualization/pm-journey/SKILL.md@4e87e95",
+    "path": "methods/journey-map/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/journey-map/references/v1-source.md"
+      },
+      {
+        "id": "journey-example.md",
+        "description": "业务结构、字段或示例参考 journey-example",
+        "path": "methods/journey-map/references/journey-example.md"
+      }
+    ]
+  },
+  {
+    "id": "wireframe",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留页面内容与布局。读取页面内容与用户任务，优先安排主要操作。 设计布局、信息层级、表单与反馈。 覆盖加载、空、失败、禁用和成功状态，引用需求。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-wireframe"
+    ],
+    "outputs": [
+      "wireframe 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/visualization/pm-wireframe/SKILL.md@4e87e95",
+    "path": "methods/wireframe/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/wireframe/references/v1-source.md"
+      },
+      {
+        "id": "wireframe-example.md",
+        "description": "业务结构、字段或示例参考 wireframe-example",
+        "path": "methods/wireframe/references/wireframe-example.md"
+      }
+    ]
+  },
+  {
+    "id": "implementation-alignment",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "升级规格、代码与决定往返。将规格条款与实际代码位置、界面和测试对应。 列出已实现、部分实现、缺失及额外行为。 把实现差异形成建议，按用户意图采纳后更新决定和规格。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-align"
+    ],
+    "outputs": [
+      "implementation-alignment 方法"
+    ],
+    "capabilities": [
+      "code"
+    ],
+    "source": "V1:skills/delivery/pm-align/SKILL.md@4e87e95",
+    "path": "methods/implementation-alignment/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/implementation-alignment/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "delivery-risk-review",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留交付前风险，按范围应用。假设当前交付未达目标，列出具体失败情境。 区分可控风险、外部风险和缺乏证据的猜测。 制定触发信号、责任、缓解与恢复动作。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-premortem"
+    ],
+    "outputs": [
+      "delivery-risk-review 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-premortem/SKILL.md@4e87e95",
+    "path": "methods/delivery-risk-review/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/delivery-risk-review/references/v1-source.md"
+      },
+      {
+        "id": "risk-analysis-example.md",
+        "description": "业务结构、字段或示例参考 risk-analysis-example",
+        "path": "methods/delivery-risk-review/references/risk-analysis-example.md"
+      }
+    ]
+  },
+  {
+    "id": "prioritization",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留框架，引用真实输入与假设。确认目标、约束及候选范围。 按资料可用性选择 RICE、ICE、MoSCoW 或成本价值方法。 标注评分来源和假设，给出敏感因素与执行顺序。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-prioritize"
+    ],
+    "outputs": [
+      "prioritization 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-prioritize/SKILL.md@4e87e95",
+    "path": "methods/prioritization/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/prioritization/references/v1-source.md"
+      },
+      {
+        "id": "priority-frameworks.md",
+        "description": "业务结构、字段或示例参考 priority-frameworks",
+        "path": "methods/prioritization/references/priority-frameworks.md"
+      }
+    ]
+  },
+  {
+    "id": "outcome-roadmap",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "关联目标、决定与依赖。读取目标、决定、故事和外部依赖。 按预期结果组织阶段，明确范围与验证条件。 区分承诺和候选，附调整触发条件。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-roadmap"
+    ],
+    "outputs": [
+      "outcome-roadmap 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-roadmap/SKILL.md@4e87e95",
+    "path": "methods/outcome-roadmap/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/outcome-roadmap/references/v1-source.md"
+      },
+      {
+        "id": "roadmap-example.md",
+        "description": "业务结构、字段或示例参考 roadmap-example",
+        "path": "methods/outcome-roadmap/references/roadmap-example.md"
+      }
+    ]
+  },
+  {
+    "id": "iteration-plan",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "关联故事、容量假设与状态。读取已明确的故事、依赖和团队容量。 形成迭代目标与可验收范围。 标记容量假设、阻塞和超出范围的处理。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-sprint"
+    ],
+    "outputs": [
+      "iteration-plan 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-sprint/SKILL.md@4e87e95",
+    "path": "methods/iteration-plan/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/iteration-plan/references/v1-source.md"
+      },
+      {
+        "id": "sprint-example.md",
+        "description": "业务结构、字段或示例参考 sprint-example",
+        "path": "methods/iteration-plan/references/sprint-example.md"
+      }
+    ]
+  },
+  {
+    "id": "issue-triage",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "本地形成任务建议，外部写入依授权。复述问题、触发条件和用户影响。 依据可复现证据判断严重性、范围与归属。 形成处理建议和验证步骤，外部工单写入依实际授权。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-triage"
+    ],
+    "outputs": [
+      "issue-triage 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-triage/SKILL.md@4e87e95",
+    "path": "methods/issue-triage/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/issue-triage/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "release-material",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "从实际完成与验证记录生成。读取本次真实变更和验证记录。 按受众组织新能力、变更影响、迁移与已知问题。 核对版本、范围和发布状态，发布动作使用明确授权。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-release"
+    ],
+    "outputs": [
+      "release-material 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-release/SKILL.md@4e87e95",
+    "path": "methods/release-material/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/release-material/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "retrospective",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "结论经 M5 回存经验。整理迭代事实、目标与实际结果。 区分观察、原因假设和可执行改进。 保存有来源的经验，定义责任与复查时间。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-retro"
+    ],
+    "outputs": [
+      "retrospective 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-retro/SKILL.md@4e87e95",
+    "path": "methods/retrospective/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/retrospective/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "meeting-synthesis",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "会议声明与采纳决定关联。从原始记录提取议题、事实和观点。 区分已作决定、建议、未决问题和行动项。 为决定保留发言依据，行动项附责任与期限。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-meeting"
+    ],
+    "outputs": [
+      "meeting-synthesis 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-meeting/SKILL.md@4e87e95",
+    "path": "methods/meeting-synthesis/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/meeting-synthesis/references/v1-source.md"
+      },
+      {
+        "id": "meeting-example.md",
+        "description": "业务结构、字段或示例参考 meeting-example",
+        "path": "methods/meeting-synthesis/references/meeting-example.md"
+      }
+    ]
+  },
+  {
+    "id": "stakeholder-plan",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留对象与沟通目的，发送依授权。按影响、利益和决策职责识别相关者。 选择沟通目标、内容、时机和反馈渠道。 形成可审阅材料，消息发送遵循用户授权。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-stakeholder"
+    ],
+    "outputs": [
+      "stakeholder-plan 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-stakeholder/SKILL.md@4e87e95",
+    "path": "methods/stakeholder-plan/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/stakeholder-plan/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "objective-plan",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留目标与结果口径。明确目标的用户或业务价值。 为关键结果定义口径、基线、目标和期限。 检查行动与结果的区别、依赖和反向激励。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-okr"
+    ],
+    "outputs": [
+      "objective-plan 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-okr/SKILL.md@4e87e95",
+    "path": "methods/objective-plan/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/objective-plan/references/v1-source.md"
+      },
+      {
+        "id": "okr-example.md",
+        "description": "业务结构、字段或示例参考 okr-example",
+        "path": "methods/objective-plan/references/okr-example.md"
+      }
+    ]
+  },
+  {
+    "id": "experiment-plan",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "假设、方案与判断条件关联。明确假设、目标群体和最小验证范围。 定义方法、样本、观察信号、阈值和护栏。 预先记录通过、失败、无结论及停止条件。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-experiment"
+    ],
+    "outputs": [
+      "experiment-plan 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-experiment/SKILL.md@4e87e95",
+    "path": "methods/experiment-plan/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/experiment-plan/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "experiment-evaluation",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留实验分析，注明样本与局限。核对分流、实验单位、样本、周期与数据质量。 检查主指标、效应大小、不确定性和多重检验问题。 根据预先阈值给出结论，标注局限与下一步。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-abtest"
+    ],
+    "outputs": [
+      "experiment-evaluation 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-abtest/SKILL.md@4e87e95",
+    "path": "methods/experiment-evaluation/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/experiment-evaluation/references/v1-source.md"
+      },
+      {
+        "id": "abtest-example.md",
+        "description": "业务结构、字段或示例参考 abtest-example",
+        "path": "methods/experiment-evaluation/references/abtest-example.md"
+      }
+    ]
+  },
+  {
+    "id": "cohort-analysis",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留分群和留存分析。确定分群事件、观察窗口和指标口径。 检查样本缺失、时间截断与分群可比性。 分析留存或行为变化，区别相关与因果。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-cohort"
+    ],
+    "outputs": [
+      "cohort-analysis 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-cohort/SKILL.md@4e87e95",
+    "path": "methods/cohort-analysis/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/cohort-analysis/references/v1-source.md"
+      },
+      {
+        "id": "cohort-example.md",
+        "description": "业务结构、字段或示例参考 cohort-example",
+        "path": "methods/cohort-analysis/references/cohort-example.md"
+      }
+    ]
+  },
+  {
+    "id": "query-design",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "按数据工具权限生成或执行查询。读取真实表结构、关联键和指标定义。 按目标方言生成可解释查询，检查空值、去重和时间边界。 通过授权数据工具验证样本与查询计划，记录执行限制。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-sql"
+    ],
+    "outputs": [
+      "query-design 方法"
+    ],
+    "capabilities": [
+      "code"
+    ],
+    "source": "V1:skills/delivery/pm-sql/SKILL.md@4e87e95",
+    "path": "methods/query-design/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/query-design/references/v1-source.md"
+      },
+      {
+        "id": "sql-example.md",
+        "description": "业务结构、字段或示例参考 sql-example",
+        "path": "methods/query-design/references/sql-example.md"
+      }
+    ]
+  },
+  {
+    "id": "pricing-analysis",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "真实资料与假设分别标注。明确用户价值、成本、竞品和付费情境。 比较收费单位、套餐、价格范围及假设。 设计价格验证和收入、转化、流失护栏。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-pricing"
+    ],
+    "outputs": [
+      "pricing-analysis 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-pricing/SKILL.md@4e87e95",
+    "path": "methods/pricing-analysis/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/pricing-analysis/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "go-to-market",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "保留上市策略与假设。确定目标细分、定位、用户路径和上市目标。 规划渠道、销售材料、支持与依赖。 制定阶段动作、投入假设、指标和调整条件。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-gtm"
+    ],
+    "outputs": [
+      "go-to-market 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-gtm/SKILL.md@4e87e95",
+    "path": "methods/go-to-market/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/go-to-market/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "competitive-brief",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "关联竞品资料时效与适用对象。确定使用受众和真实竞争情境。 核对竞品资料日期、能力、价格和限制。 组织差异、适用场景、异议处理与来源。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-battlecard"
+    ],
+    "outputs": [
+      "competitive-brief 方法"
+    ],
+    "capabilities": [
+      "search"
+    ],
+    "source": "V1:skills/delivery/pm-battlecard/SKILL.md@4e87e95",
+    "path": "methods/competitive-brief/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/competitive-brief/references/v1-source.md"
+      },
+      {
+        "id": "battlecard-example.md",
+        "description": "业务结构、字段或示例参考 battlecard-example",
+        "path": "methods/competitive-brief/references/battlecard-example.md"
+      }
+    ]
+  },
+  {
+    "id": "compliance-review",
+    "version": "2.0.0",
+    "module": "M4",
+    "description": "具体事项关联适用资料与审阅条件。确认具体产品行为、数据、地域和审阅目的。 查找适用的一手资料，列出义务、差距和不确定项。 形成供专业审阅的材料，保留来源及适用条件。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-legal"
+    ],
+    "outputs": [
+      "compliance-review 方法"
+    ],
+    "capabilities": [
+      "search"
+    ],
+    "source": "V1:skills/utility/pm-legal/SKILL.md@4e87e95",
+    "path": "methods/compliance-review/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/compliance-review/references/v1-source.md"
+      }
+    ]
+  },
+  {
+    "id": "summary",
+    "version": "2.0.0",
+    "module": "M5",
+    "description": "按当前有效记录生成摘要。读取当前有效知识、决定和产物修订。 按用户阅读目标组织结论、依据与未完成项。 摘要链接原始内容，明确生成基线与过期状态。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-summary"
+    ],
+    "outputs": [
+      "summary projection"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/utility/pm-summary/SKILL.md@4e87e95",
+    "path": "methods/summary/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/summary/references/v1-source.md"
+      },
+      {
+        "id": "summary-template.md",
+        "description": "业务结构、字段或示例参考 summary-template",
+        "path": "methods/summary/references/summary-template.md"
+      }
+    ]
+  },
+  {
+    "id": "handoff",
+    "version": "2.0.0",
+    "module": "M5",
+    "description": "使用任务、修订与下一步目标。保存当前目标、有效决定、来源与任务阶段。 列出产物、实际验证、未解问题和下一步。 新模型接续时核对当前修订并重读相关原文。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-handoff"
+    ],
+    "outputs": [
+      "handoff projection"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/delivery/pm-handoff/SKILL.md@4e87e95",
+    "path": "methods/handoff/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/handoff/references/v1-source.md"
+      },
+      {
+        "id": "handoff-example.md",
+        "description": "业务结构、字段或示例参考 handoff-example",
+        "path": "methods/handoff/references/handoff-example.md"
+      }
+    ]
+  },
+  {
+    "id": "method-maintenance",
+    "version": "2.0.0",
+    "module": "M6",
+    "description": "按实际失败用例改进方法与评估。从实际任务失败或用户反馈确定方法改进目标。 检索已有方法，明确输入、输出、能力条件和来源。 先固定独立评估样例，再修改方法并比较真实结果。",
+    "inputs": [
+      "TaskContract",
+      "ContextBundle",
+      "pm-skillauthor"
+    ],
+    "outputs": [
+      "method-maintenance 方法"
+    ],
+    "capabilities": [],
+    "source": "V1:skills/discovery/pm-skillauthor/SKILL.md@4e87e95",
+    "path": "methods/method-maintenance/method.md",
+    "references": [
+      {
+        "id": "v1-source.md",
+        "description": "V1 业务原文与历史流程。当前执行协议在 method.md 中。",
+        "path": "methods/method-maintenance/references/v1-source.md"
+      },
+      {
+        "id": "skillauthor-example.md",
+        "description": "业务结构、字段或示例参考 skillauthor-example",
+        "path": "methods/method-maintenance/references/skillauthor-example.md"
+      }
+    ]
+  }
+]
