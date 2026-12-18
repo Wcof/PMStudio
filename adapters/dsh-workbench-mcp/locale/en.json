@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PM Studio workbench MCP",
+    "description": "Connects the PM Studio 3.0 MCP server as tools without a DSH panel. Requires pm-studio 3.0+ on PATH or adjust command in cordis.patch.yml.",
+    "detail": "docs/DETAIL.md"
+  }
+}

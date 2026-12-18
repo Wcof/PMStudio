@@ -1,0 +1,6 @@
+- insert:
+    - id: pm-studio-workbench
+      name: '@local/pm-studio-workbench'
+      config:
+        binary: pm-studio
+        projects: []

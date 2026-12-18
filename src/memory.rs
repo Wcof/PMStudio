@@ -591,3 +591,139 @@ pub fn search_terms(query: &str) -> BTreeSet<String> {
     }
     terms
 }
+
+/// Studio 本地同源「调研拍板」：只改 KnowledgeRecord 的 status 与 rationale，走标准 Workspace 修订。
+pub fn record_decide(
+    root: &std::path::Path,
+    id: &str,
+    decision: &str,
+    rationale: Option<&str>,
+) -> StudioResult<serde_json::Value> {
+    let workspace = Workspace::open(root)?;
+    let inventory = records(&workspace)?;
+    let hit = inventory
+        .get(id)
+        .ok_or_else(|| StudioError::new("RECORD_NOT_FOUND", id, "刷新调研视图后重试"))?;
+    let original = hit.record.clone();
+    let next_status = match decision {
+        "accept" => RecordStatus::Accepted,
+        "supersede" | "reject" => RecordStatus::Superseded,
+        other => {
+            return Err(StudioError::new(
+                "INVALID_INPUT",
+                format!("未知 record_decide 决定 {other}"),
+                "decision 使用 accept 或 supersede",
+            ));
+        }
+    };
+    let mut updated = original.clone();
+    updated.status = next_status;
+    let note = rationale.map(str::trim).filter(|text| !text.is_empty());
+    if let Some(note) = note {
+        let line = format!("人工拍板：{note}");
+        updated.rationale = if original.rationale.trim().is_empty() {
+            line
+        } else if original.rationale.contains(&line) {
+            original.rationale.clone()
+        } else {
+            format!("{}\n{line}", original.rationale.trim_end())
+        };
+    } else if updated.rationale.trim().is_empty() {
+        updated.rationale = if decision == "accept" {
+            "工作台人工确认采纳为事实".into()
+        } else {
+            "工作台人工标记驳回/替代".into()
+        };
+    }
+    let changes = prepare_records(&workspace, vec![updated.clone()])?;
+    let revision = workspace.snapshot()?.revision;
+    let operation_id = format!(
+        "record-decide-{}",
+        &digest(format!("{id}:{decision}:{revision}").as_bytes())[..20]
+    );
+    let change = crate::contracts::ChangeSet {
+        operation_id: operation_id.clone(),
+        expected_revision: revision,
+        reason: "工作台人工确认调研记录状态与 rationale".into(),
+        changes,
+    };
+    workspace.prepare(&change)?;
+    let receipt = workspace.commit(change)?;
+    Ok(serde_json::json!({
+        "id": id,
+        "status": match next_status { RecordStatus::Accepted => "accepted", RecordStatus::Superseded => "superseded", _ => "proposed" },
+        "rationale": updated.rationale,
+        "operation_id": operation_id,
+        "revision": receipt.revision,
+    }))
+}
+
+/// 验收复盘回流：把经验写为 accepted 的 constraint 知识记录（走标准 Workspace 修订）。
+pub fn retro_record(
+    root: &std::path::Path,
+    title: &str,
+    body: &str,
+) -> StudioResult<serde_json::Value> {
+    let workspace = Workspace::open(root)?;
+    let inventory = records(&workspace)?;
+    let mut proposed = Vec::new();
+    let mut source_id = inventory.keys().next().cloned();
+    if source_id.is_none() {
+        let id = format!(
+            "retro-source-{}",
+            &digest(format!("{title}:{body}").as_bytes())[..12]
+        );
+        proposed.push(KnowledgeRecord {
+            schema_version: 1,
+            id: id.clone(),
+            title: "验收复盘来源".into(),
+            kind: RecordKind::Source,
+            status: RecordStatus::Accepted,
+            source_refs: Vec::new(),
+            relations: Vec::new(),
+            rationale: "工作台验收复盘".into(),
+            revisit_when: None,
+            source: Some(SourceMetadata {
+                kind: SourceKind::ProjectDocument,
+                locator: "pm-studio://workbench/retro".into(),
+                captured_at: "2026-12-17".into(),
+                published_at: None,
+                access_status: AccessStatus::Obtained,
+            }),
+            body: "工作台验收复盘沉淀".into(),
+        });
+        source_id = Some(id);
+    }
+    let revision = workspace.snapshot()?.revision;
+    let id = format!(
+        "retro-{}",
+        &digest(format!("{title}:{body}:{revision}").as_bytes())[..12]
+    );
+    let record = KnowledgeRecord {
+        schema_version: 1,
+        id: id.clone(),
+        title: title.trim().to_owned(),
+        kind: RecordKind::Constraint,
+        status: RecordStatus::Accepted,
+        source_refs: vec![source_id.unwrap_or_default()],
+        relations: Vec::new(),
+        rationale: "工作台验收复盘沉淀，可复用于下一轮向内调研".into(),
+        revisit_when: None,
+        source: None,
+        body: body.trim().to_owned(),
+    };
+    proposed.push(record);
+    let changes = prepare_records(&workspace, proposed)?;
+    let operation_id = format!("retro-record-{}", &digest(id.as_bytes())[..12]);
+    let change = crate::contracts::ChangeSet {
+        operation_id: operation_id.clone(),
+        expected_revision: revision,
+        reason: "工作台验收复盘沉淀为可复用经验".into(),
+        changes,
+    };
+    workspace.prepare(&change)?;
+    let receipt = workspace.commit(change)?;
+    Ok(
+        serde_json::json!({"id": id, "title": title.trim(), "status": "accepted", "revision": receipt.revision}),
+    )
+}

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PM Studio · 画布</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/studio.css" />
+    <script type="module" src="/studio.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <button
+          id="sidebar-toggle"
+          data-icon="pages"
+          aria-pressed="true"
+          title="显示或收起画板列表"
+          aria-label="画板列表"
+        ></button>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#20232b" />
+          <path d="M8 23V9h10a5 5 0 010 10h-5v-4h5a1 1 0 000-2h-6v10Z" fill="white" />
+          <circle cx="22" cy="23" r="2.5" fill="#aab6ff" />
+        </svg>
+        <strong>PM Studio</strong>
+        <span>/</span>
+        <b id="title">画布</b>
+      </div>
+      <nav>
+        <button id="overview" data-icon="grid" aria-pressed="true"><span>画布</span></button>
+        <button id="single" data-icon="page">单页</button>
+        <button id="demo" data-icon="play">演示</button>
+        <button id="trial" data-icon="trial" title="在浏览器里直接使用原型 HTML">试用</button>
+      </nav>
+      <div class="actions">
+        <div id="agents-bar" class="agents-bar" aria-label="在线 Agent" hidden></div>
+        <button id="commands" data-icon="search" title="查找画板或命令（⌘ K）" aria-label="命令面板"></button>
+        <button id="external" data-icon="external" title="独立打开原型" aria-label="独立打开原型"></button>
+        <span id="save-state" role="status">已同步</span>
+        <button id="export" data-icon="download" class="primary" aria-label="导出">导出</button>
+      </div>
+    </header>
+    <div id="layers" class="layers" role="navigation" aria-label="画板列表">
+      <div id="boards-head" class="layers-head">
+        <strong>画板</strong>
+        <span id="layer-count"></span>
+        <button id="new-board" data-icon="plus" title="新增一块空白画板">新增画板</button>
+      </div>
+      <div id="layer-groups" class="layer-groups"></div>
+      <div id="element-dock" class="element-dock" aria-label="图层和元素" hidden>
+        <div class="element-dock-head">
+          <button id="back-to-boards" data-icon="left" title="返回全部画板列表" aria-label="返回全部画板">画板</button>
+          <strong id="focused-board-title">图层</strong>
+          <span id="element-count"></span>
+          <button id="element-dock-close" data-icon="close" aria-label="收起图层面板" title="切换到画板列表"></button>
+        </div>
+        <div class="layer-search-wrap"><input id="layer-search" type="search" aria-label="搜索图层" placeholder="搜索画板内元素…" /></div>
+        <div id="element-layers" class="element-layers"></div>
+      </div>
+      <p class="layers-tip" id="context-hint">直接拖拽元素编辑 · 拖画板标题移位<br />空格平移 · 滚轮缩放 · Backspace 删除</p>
+    </div>
+    <main id="stage" aria-label="原型画布" tabindex="0">
+      <div id="world"></div>
+      <div id="box" hidden></div>
+    </main>
+    <div id="page-tools" class="island">
+      <button data-icon="pages" id="pages" title="画板列表"><span id="count"></span></button>
+      <i></i>
+      <select id="page" aria-label="当前画板"></select>
+      <button id="prev" data-icon="left" aria-label="上一页"></button>
+      <button id="next" data-icon="right" aria-label="下一页"></button>
+    </div>
+    <div id="view-tools" class="island">
+      <select id="device" aria-label="预览尺寸">
+        <option value="original">设计尺寸</option>
+        <option value="1920x1080">桌面 · 1920</option>
+        <option value="1440x900">桌面 · 1440</option>
+        <option value="820x1180">平板 · 820</option>
+        <option value="390x844">手机 · 390</option>
+        <option value="compare">多尺寸对照</option>
+      </select>
+      <i></i>
+      <button id="arrange" data-icon="arrange" title="自动排列画板">排列</button>
+      <button id="refresh" data-icon="refresh" aria-label="重新载入" title="重新载入"></button>
+    </div>
+    <div id="revisions" class="island">
+      <button id="history" data-icon="history" title="编辑历史" aria-label="版本">版本</button>
+      <i></i>
+      <button id="undo" data-icon="undo" title="撤销" aria-label="撤销"></button>
+      <button id="redo" data-icon="redo" title="重做" aria-label="重做"></button>
+    </div>
+    <div id="tools" class="island" role="toolbar" aria-label="设计工具">
+      <button id="pick" data-icon="pointer" title="选择与直接拖拽编辑元素（V）" aria-pressed="true">选择</button>
+      <button id="hand" data-icon="hand" title="抓手工具（H），按住空格临时平移">抓手</button>
+      <button id="frame" data-icon="frame" title="新增画板（F）">画板</button>
+      <button id="rect" data-icon="square" title="拖动画出矩形（R）">矩形</button>
+      <button id="text" data-icon="type" title="拖动或单击添加文字（T）">文字</button>
+      <button id="quick" data-icon="plus" title="快捷元件（0 Token）">元件</button>
+      <button id="layerlist" data-icon="layers" title="切换画板与元素图层（L）">图层</button>
+      <button id="mark" data-icon="pen" title="添加标注（C）">标注</button>
+      <button id="select" data-icon="arrange" title="整块拖动画板，按住 Shift 框选">
+        <span>画板</span>
+      </button>
+      <i></i>
+      <button id="theme" data-icon="theme" title="整套主题">主题</button>
+      <button id="check" data-icon="check" title="版面检查">检查</button>
+      <button id="notes" data-icon="message" title="反馈与标注">
+        反馈
+        <span id="badge"></span>
+      </button>
+    </div>
+    <div id="zoom-tools" class="island">
+      <button id="minus" data-icon="minus" aria-label="缩小"></button>
+      <button id="zoom" title="原始尺寸">100%</button>
+      <button id="plus" data-icon="plus" aria-label="放大"></button>
+      <i></i>
+      <button id="fit" data-icon="fit" title="适合画布" aria-label="适合画布"></button>
+    </div>
+    <div id="design-home" class="design-home" aria-label="设计属性">
+      <div class="design-tabs"><strong>设计</strong><button id="home-preview" data-icon="play">预览</button></div>
+      <section>
+        <div class="property-heading">画板</div>
+        <strong id="selection-name">未选择画板</strong>
+        <div id="selection-size" class="selection-size"></div>
+        <p id="selection-help">直接在画板内点击或拖拽元素即可修改；拖动画板标题栏调整画板排布。</p>
+        <button id="home-delete-board">删除当前画板</button>
+        <div class="property-heading">画布</div>
+        <label>背景<span class="canvas-swatch">#E5E5E5</span></label>
+        <p>V 选择 · H 抓手 · F 画板<br />R 矩形 · T 文字 · Backspace 删除<br />Shift + 1 适合全部画板</p>
+        <div class="property-heading">资源与检查</div>
+        <button id="home-theme" data-icon="theme">颜色变量</button>
+        <button id="home-notes" data-icon="message">反馈与标注</button>
+        <button id="home-history" data-icon="history">编辑历史</button>
+      </section>
+    </div>
+    <aside hidden>
+      <div>
+        <h2></h2>
+        <button id="close" data-icon="close" aria-label="关闭面板"></button>
+      </div>
+      <section></section>
+    </aside>
+    <div id="status" role="status" hidden></div>
+    <div id="show-tools" class="island">
+      <button id="back-slide" data-icon="left" aria-label="上一张"></button>
+      <span id="slide"></span>
+      <button id="forward-slide" data-icon="right" aria-label="下一张"></button>
+      <i></i>
+      <button id="leave" data-icon="close">退出演示</button>
+    </div>
+    <div id="trial-tools" class="island">
+      <span id="trial-title">试用</span>
+      <i></i>
+      <button id="trial-restart" data-icon="refresh">重新开始</button>
+      <button id="trial-exit" data-icon="close">退出试用</button>
+    </div>
+    <dialog id="palette" aria-label="命令面板">
+      <input type="search" id="query" aria-label="搜索画板或命令" placeholder="搜索画板或命令…" />
+      <div id="results"></div>
+    </dialog>
+    <dialog id="comparison" aria-label="版本对照">
+      <div class="compare-head">
+        <h2></h2>
+        <button id="close-compare" data-icon="close" aria-label="退出对照"></button>
+      </div>
+      <div id="pair"></div>
+    </dialog>
+    <dialog id="leave-confirm" aria-label="未保存的修改">
+      <div class="compare-head">
+        <h2>未保存的修改</h2>
+      </div>
+      <p>当前修改尚未保存。离开将撤回本次修改，且不会保存。</p>
+      <div class="leave-actions">
+        <button id="leave-cancel">继续编辑</button>
+        <button id="leave-discard" class="danger">不保存，撤回并离开</button>
+      </div>
+    </dialog>
+    <dialog id="request-dialog" aria-label="向 AI 派单">
+      <form id="request-form">
+        <div class="compare-head">
+          <h2>向 AI 派单</h2>
+        </div>
+        <p id="request-target"></p>
+        <textarea id="request-prompt" maxlength="2000" aria-label="指令内容" placeholder="描述你希望 AI 如何修改选中的元素…"></textarea>
+        <p id="request-error" role="alert"></p>
+        <div class="leave-actions">
+          <button type="button" id="request-cancel">取消</button>
+          <button type="submit" id="request-submit" class="primary">提交指令</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="request-dock" class="island request-dock" hidden aria-label="画布指令"></div>
+    <div id="review-bar" class="island review-bar" hidden aria-label="AI 审阅"></div>
+    <dialog id="board-dialog" aria-label="新增画板">
+      <form id="board-form">
+        <div class="compare-head">
+          <h2>新增画板</h2>
+        </div>
+        <div class="board-fields">
+          <label>画板名称<input id="board-name" maxlength="120" required /></label>
+          <label>宽度（px）<input id="board-width" type="number" min="100" max="8000" step="1" value="1920" required /></label>
+          <label>高度（px）<input id="board-height" type="number" min="100" max="8000" step="1" value="1080" required /></label>
+        </div>
+        <p id="board-error" role="alert"></p>
+        <div class="leave-actions">
+          <button type="button" id="board-cancel">取消</button>
+          <button type="submit" id="board-create" class="primary">创建画板</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

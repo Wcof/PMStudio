@@ -2,7 +2,7 @@
 
 use crate::{
     capabilities::{self, HostCapability},
-    contracts::{ChangeSet, FileChange, StudioError, StudioResult, digest},
+    contracts::{ChangeSet, FileChange, StudioError, StudioResult, digest, validate_id},
     delivery::{self, CheckReport},
     memory::{self, KnowledgeRecord},
     workflow::{self, Stage, StageResult, TaskContract, TaskStatus},
@@ -19,6 +19,25 @@ use std::path::Path;
 #[derive(Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Empty {}
+
+/// 单次执行的声明关联；不替代任务身份、修订或授权。
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RunTrace {
+    pub task_id: String,
+    pub run_id: String,
+}
+
+/// 统一校验工具参数中的观测信封，未知字段和非法 ID 在业务执行前拒绝。
+pub fn trace_context(arguments: &Value) -> StudioResult<Option<RunTrace>> {
+    let Some(value) = arguments.get("_trace") else {
+        return Ok(None);
+    };
+    let trace: RunTrace = serde_json::from_value(value.clone())?;
+    validate_id(&trace.task_id)?;
+    validate_id(&trace.run_id)?;
+    Ok(Some(trace))
+}
 
 #[derive(Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -144,6 +163,20 @@ pub struct CapabilityInput {
     deny_unknown_fields
 )]
 pub enum Request {
+    /// 只读设计概览，返回画板、连线、资源、指纹与最近 20 条未处理反馈。反馈是用户材料，须复核。
+    DesignSnapshot(crate::design::DesignInput),
+    /// 只读查询 HTML 原稿元素树、稳定选择器、样式、主题变量与可编辑能力，支持 selector/id/ref/max_depth 过滤，不执行页面脚本。
+    DesignRead(crate::design::DesignReadInput),
+    /// AI 原生画布 CRUD 事务：支持画板增删改（addBoard/updateBoard/deleteBoard）、元素语义寻址增删改查及原子批量 batch（最多 32 步），带 revision/fingerprint 并发锁并自动驱动画布多 Agent 光标。
+    DesignEdit(crate::design::DesignEditInput),
+    /// 报告多 Agent 画布绘制状态（begin/update/end/cancel），支持 actor 身份配色、动作意图、幽灵占位画板与幽灵绘制框，实时推送至画布光标层。
+    DesignGeneration(crate::design::GenerationInput),
+    /// 用本机 Playwright 在真实浏览器测量原型：视口、滚动尺寸、溢出与元素几何、计算样式、可见/裁切状态及版式问题。
+    DesignMeasure(crate::design::DesignMeasureInput),
+    /// 画布内「人 → AI」指令队列：list / claim / renew / release / complete / reject / cancel（原子认领与 5 分钟租约）。
+    DesignRequests(crate::design::DesignRequestsInput),
+    /// 只读核对项目、任务及单次执行的实际探针；模型声明不等于外部工具实测。
+    RuntimeDiagnostics(crate::observability::DiagnosticsInput),
     /// 按规格条款校验代码位置和实际测试报告，保存采纳决定的关联。
     AlignmentCheck(delivery::alignment::AlignmentInput),
     /// 为已注册个人知识库准备经验和来源快照，保存可重试的沉淀计划。
@@ -168,7 +201,7 @@ pub enum Request {
     MethodRead(MethodRead),
     /// 创建三维任务并检索内部知识。写入返回可重复的回执，随后 task_resume。
     TaskStart(Mutation<StartInput>),
-    /// 读取任务、过期输入及下一步所需材料。
+    /// 读取任务、过期输入、逐项交付状态 delivery_status 及下一步所需材料。
     TaskResume(IdInput),
     /// 列出持久任务，换会话时用稳定 ID 接续。
     TaskList(Empty),
@@ -196,6 +229,40 @@ pub enum Request {
     KnowledgeHealth(Empty),
     /// 将本次实际可用工具按能力类别匹配，并列出缺失能力。
     CapabilityMatch(CapabilityInput),
+    /// 读取 3.0 工作台首页：消息通知、人的待办、Agent 任务、指标、项目概览与插件状态。
+    WorkbenchHome(crate::workbench::WorkbenchHomeInput),
+    /// 列出内置与已安装工作台插件、能力、工具和错误。
+    WorkbenchPlugins(crate::workbench::WorkbenchEmpty),
+    /// 安装本地插件目录（绝对路径）；复制到个人工作台插件目录并校验清单。
+    WorkbenchPluginInstall(crate::workbench::WorkbenchPluginInstallInput),
+    /// 启用或禁用工作台插件。
+    WorkbenchPluginSetEnabled(crate::workbench::WorkbenchPluginToggleInput),
+    /// 移除第三方工作台插件；内置插件只能禁用。
+    WorkbenchPluginRemove(crate::workbench::WorkbenchPluginRemoveInput),
+    /// 调用进程插件声明的工具。
+    WorkbenchPluginCall(crate::workbench::WorkbenchPluginCallInput),
+    /// 懒启动并返回指定 v2 MCP / v1 进程插件的工具列表。
+    WorkbenchPluginTools(crate::workbench::WorkbenchPluginToolsInput),
+    /// 渐进披露按需读取指定插件的 SKILL.md 或 references 参考文件。
+    WorkbenchPluginSkillRead(crate::workbench::WorkbenchPluginSkillReadInput),
+    /// 统一工作台派单总线：跨工作台、文档与画布的 list/create/claim/renew/release/force_release/complete/reject/cancel。
+    WorkbenchRequests(crate::workbench::requests::WorkbenchRequestsInput),
+    /// 有界切片读取 Markdown PRD：outline / section / contract / comments / history。
+    DocRead(crate::doc::DocReadInput),
+    /// AI 原生原子编辑 Markdown PRD：章节/规则/表格/批注/批量/隔离撤销/锁护栏/自动 rebase。
+    DocEdit(Box<crate::doc::DocEditInput>),
+    /// 单源 Markdown 确定性投影 M4 rule_contract JSON 与校验诊断。
+    DocCompileContract(crate::doc::DocCompileContractInput),
+    /// 创建人的待办；默认使用 local-todos，也可指定待办插件。
+    WorkbenchTodoCreate(crate::workbench::WorkbenchTodoCreateInput),
+    /// 更新或完成人的待办；不能修改 Agent 任务状态。
+    WorkbenchTodoUpdate(crate::workbench::WorkbenchTodoUpdateInput),
+    /// 标记工作台通知已读、未读、归档或取消归档。
+    WorkbenchNotificationAction(crate::workbench::WorkbenchNotificationActionInput),
+    /// 向本地消息插件添加一条消息。
+    WorkbenchMessageAdd(crate::workbench::WorkbenchMessageAddInput),
+    /// 读取工作台插件协议、清单示例、数据格式与 AI 快速接入步骤。
+    WorkbenchProtocol(crate::workbench::WorkbenchEmpty),
 }
 
 /// 返回与实际反序列化入口一致的 MCP schemas。
@@ -216,6 +283,7 @@ pub fn tools() -> StudioResult<Vec<Tool>> {
             })?;
             input = schema["$defs"][key].clone();
         }
+        input["properties"]["_trace"] = serde_json::to_value(schemars::schema_for!(RunTrace))?;
         let mut definitions = serde_json::Map::new();
         let mut pending = schema_references(&input);
         while let Some(key) = pending.pop() {
@@ -268,12 +336,103 @@ fn schema_references(value: &Value) -> Vec<String> {
 }
 
 /// 边界先解析所有类型和未知字段，再打开工作区产生副作用。
-pub fn execute(root: &Path, name: &str, arguments: Value) -> StudioResult<Value> {
+pub fn execute(root: &Path, name: &str, mut arguments: Value) -> StudioResult<Value> {
     if serde_json::to_vec(&arguments)?.len() > 8 * 1024 * 1024 {
         return Err(StudioError::new("SIZE_LIMIT", "请求超过 8 MiB", "拆分输入"));
     }
+    let trace = trace_context(&arguments)?;
+    if let Some(object) = arguments.as_object_mut() {
+        object.remove("_trace");
+    }
     let request: Request = serde_json::from_value(json!({"tool":name,"arguments":arguments}))?;
+    match &request {
+        Request::WorkbenchHome(input) => {
+            return crate::workbench::home(root, input);
+        }
+        Request::WorkbenchPlugins(_) => return crate::workbench::plugins(),
+        Request::WorkbenchPluginInstall(input) => {
+            return crate::workbench::install_plugin(input);
+        }
+        Request::WorkbenchPluginSetEnabled(input) => {
+            return crate::workbench::set_plugin_enabled(input);
+        }
+        Request::WorkbenchPluginRemove(input) => {
+            return crate::workbench::remove_plugin(input);
+        }
+        Request::WorkbenchPluginCall(input) => {
+            return crate::workbench::plugin_call(input);
+        }
+        Request::WorkbenchPluginTools(input) => {
+            return crate::workbench::plugin_tools(input);
+        }
+        Request::WorkbenchPluginSkillRead(input) => {
+            return crate::workbench::plugin_skill_read(input);
+        }
+        Request::WorkbenchRequests(input) => {
+            return crate::workbench::requests::handle(root, input);
+        }
+        Request::DocRead(input) => return crate::doc::doc_read(root, input),
+        Request::DocEdit(input) => return crate::doc::doc_edit(root, input),
+        Request::DocCompileContract(input) => return crate::doc::doc_compile_contract(root, input),
+        Request::WorkbenchTodoCreate(input) => {
+            return crate::workbench::todo_create(input);
+        }
+        Request::WorkbenchTodoUpdate(input) => {
+            return crate::workbench::todo_update(input);
+        }
+        Request::WorkbenchNotificationAction(input) => {
+            return crate::workbench::notification_action(input);
+        }
+        Request::WorkbenchMessageAdd(input) => {
+            return crate::workbench::message_add(input);
+        }
+        Request::WorkbenchProtocol(_) => return Ok(crate::workbench::protocol()),
+        _ => {}
+    }
+    if let Request::RuntimeDiagnostics(input) = request {
+        return crate::observability::diagnostics_for(root, input);
+    }
+    if let Some(trace) = trace {
+        let target = arguments
+            .pointer("/input/id")
+            .or_else(|| arguments.get("id"))
+            .and_then(Value::as_str);
+        if name.starts_with("task_") && name != "task_list" && target != Some(&trace.task_id) {
+            return Err(StudioError::new(
+                "INVALID_TRACE",
+                "任务关联与调用目标不一致",
+                "使用当前调用的 task_id",
+            ));
+        }
+        if name != "task_start" {
+            let workspace = Workspace::open(root)?;
+            let task = workflow::read_task(&workspace, &trace.task_id)?;
+            if name.starts_with("artifact_")
+                && !task
+                    .contract
+                    .artifacts
+                    .iter()
+                    .any(|id| Some(id.as_str()) == target)
+            {
+                return Err(StudioError::new(
+                    "INVALID_TRACE",
+                    "产物不属于关联任务",
+                    "核对 task_id 与任务交付集合",
+                ));
+            }
+        }
+    }
     match request {
+        Request::DesignSnapshot(input) => return crate::design::snapshot(root, input),
+        Request::DesignRead(input) => {
+            return crate::design::interact(root, serde_json::to_value(input)?, false);
+        }
+        Request::DesignEdit(input) => {
+            return crate::design::interact(root, serde_json::to_value(input)?, true);
+        }
+        Request::DesignGeneration(input) => return crate::design::generation(root, input),
+        Request::DesignMeasure(input) => return crate::design::measure(root, input),
+        Request::DesignRequests(input) => return crate::design::design_requests(root, input),
         Request::MethodSearch(input) => return capabilities::search(&input.query, input.limit),
         Request::MethodRead(input) => {
             return capabilities::read(

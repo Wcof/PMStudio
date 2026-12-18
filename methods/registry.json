@@ -3,7 +3,7 @@
     "id": "workspace-setup",
     "version": "2.0.0",
     "module": "M1",
-    "description": "重构配置，统一根目录。确认工作区路径、名称和维护范围，读取已有项目配置。 登记用户指定的个人知识根，检查是否为独立目录。 通过 project_open 初始化，核验项目修订和目录。",
+    "description": "初始化项目并配置个人知识库路径。确认工作区路径、名称和维护范围，读取已有项目配置。 登记用户指定的个人知识根，检查是否为独立目录。 通过 project_open 初始化，核验项目修订和目录。",
     "inputs": [
       "TaskContract",
       "ContextBundle",
@@ -66,7 +66,7 @@
     "id": "task-collaboration",
     "version": "2.0.0",
     "module": "M2",
-    "description": "重构输入输出与状态记录。列出任务依赖，确定可独立执行的子任务及允许写入范围。 为子任务提供来源、输入修订、明确交付和失败条件。 收集实际结果，核对输入是否过期并解决合并冲突。",
+    "description": "判断多个任务能否并行，核对共享文件和合并冲突。列出任务依赖，确定可独立执行的子任务及允许写入范围。 为子任务提供来源、输入修订、明确交付和失败条件。 收集实际结果，核对输入是否过期并解决合并冲突。",
     "inputs": [
       "TaskContract",
       "ContextBundle",
@@ -129,7 +129,7 @@
     "id": "context-intake",
     "version": "2.0.0",
     "module": "M3",
-    "description": "升级内部优先、来源与去重。先检索项目知识、决定和用户指定的个人知识库。 读取相关代码、资料、原始文档和已授权外部来源。 按内容摘要去重，记录来源定位、获取时间及缺口。",
+    "description": "从对话、项目目录和 Git 仓库收集需求材料。先检索项目知识、决定和用户指定的个人知识库。 读取相关代码、资料、原始文档和已授权外部来源。 按内容摘要去重，记录来源定位、获取时间及缺口。",
     "inputs": [
       "TaskContract",
       "ContextBundle",
@@ -156,9 +156,9 @@
   },
   {
     "id": "knowledge-expansion",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "module": "M3",
-    "description": "重构内求、外求与综合。按领域展开角色、实体、流程、状态、规则、异常和常见取舍。 依据知识主次开展外部研究，保留模型推断和实际观察来源。 综合项目差异，给出推荐、理由、适用条件和未决问题。",
+    "description": "梳理需求材料，识别规则矛盾，展开领域模型并实际研究相似产品。模型主导只调整顺序，研究观察进入方案取舍，离线和局部修改保留真实范围依据。",
     "inputs": [
       "TaskContract",
       "ContextBundle",
@@ -321,9 +321,9 @@
   },
   {
     "id": "market-research",
-    "version": "2.0.0",
+    "version": "2.2.0",
     "module": "M3",
-    "description": "升级日期、对象、证据与检索目标。界定市场、地域、时间和目标群体。 收集官方产品资料、用户反馈和可核验规模数据。 区分 TAM、SAM、SOM 估算假设，输出竞品差异和证据局限。",
+    "description": "检索并打开一手材料，比较用户任务、信息架构、交互与视觉；保存观察、适用条件及采用决定，访问失败保持未验证。",
     "inputs": [
       "TaskContract",
       "ContextBundle",
@@ -455,7 +455,7 @@
     "id": "positioning",
     "version": "2.0.0",
     "module": "M3",
-    "description": "保留定位与价值主张。确定用户的替代方案、选择情境与购买标准。 比较本产品差异能力及可证明价值。 形成价值主张、适用客户和支撑证据。",
+    "description": "评估产品定位、竞品数据和价值主张的依据。确定用户的替代方案、选择情境与购买标准。 比较本产品差异能力及可证明价值。 形成价值主张、适用客户和支撑证据。",
     "inputs": [
       "TaskContract",
       "ContextBundle",
@@ -573,7 +573,7 @@
     "id": "north-star-review",
     "version": "2.0.0",
     "module": "M3",
-    "description": "与 metrics-design 共用口径，保留深化任务。读取现有指标口径和核心用户价值。 比较候选北极星指标的价值代表性与可行动性。 连接输入指标、护栏和评估周期，记录选择理由。",
+    "description": "选择北极星指标，沿用 metrics-design 的指标口径。读取现有指标口径和核心用户价值。 比较候选北极星指标的价值代表性与可行动性。 连接输入指标、护栏和评估周期，记录选择理由。",
     "inputs": [
       "TaskContract",
       "ContextBundle",
@@ -600,9 +600,9 @@
   },
   {
     "id": "spec-plan",
-    "version": "2.0.0",
+    "version": "2.3.1",
     "module": "M4",
-    "description": "按用户要求选择 PRD 视图。根据任务要求选择评审视图、工程视图或单份规格。 组织目标、角色、范围、流程、规则、异常和验收。 核对决定引用、未决假设与产物范围。",
+    "description": "把目标转为角色、规则、状态、异常及可观察验收，建立 PRD 与原型覆盖，按登记的预期核对实际业务内容。",
     "inputs": [
       "TaskContract",
       "ContextBundle",
@@ -721,9 +721,9 @@
   },
   {
     "id": "prototype-plan",
-    "version": "2.0.0",
+    "version": "2.6.0",
     "module": "M4",
-    "description": "保留设计来源、业务内容与检查。解析用户指定设计资料、框架和任务范围。 制定页面业务内容、状态、交互和追溯计划。 生成可运行原型，使用 data-trace-page 与 data-trace-ref，实际检查交互和视觉。",
+    "description": "Web、H5、小程序与 App 原型；产品与视觉研究、设计体系选用、Ant Design／shadcn／UI UX Pro Max 方法、真实组件与 Token 复用、截图复审、内置画布 canvas、单页和总览及内置画布手册，按需读取。",
     "inputs": [
       "TaskContract",
       "ContextBundle",
@@ -746,8 +746,13 @@
       },
       {
         "id": "design-style.md",
-        "description": "业务结构、字段或示例参考 design-style",
+        "description": "原型生成前必读：当前设计依据、任务布局、状态一致性与实际视觉审阅协议。",
         "path": "methods/prototype-plan/references/design-style.md"
+      },
+      {
+        "id": "design-reuse.md",
+        "description": "设计研究、主体系自主选用、代码组件与真实资产复用及截图对照修正；离线可读。",
+        "path": ".agents/skills/pm-studio/references/design-reuse.md"
       },
       {
         "id": "prototype-templates.md",
@@ -768,6 +773,51 @@
         "id": "v1-pinned.md",
         "description": "V1 历史约束的迁移依据",
         "path": "methods/prototype-plan/references/v1-pinned.md"
+      },
+      {
+        "id": "platform-web.md",
+        "description": "Web 内置规范：门户、文档、控制台、表单、数据与可访问性，离线可读。",
+        "path": "methods/prototype-plan/references/platform-web.md"
+      },
+      {
+        "id": "platform-mobile.md",
+        "description": "H5、微信小程序、iOS 与 Android 的内置设计和平台验收基线，按目标读取。",
+        "path": "methods/prototype-plan/references/platform-mobile.md"
+      },
+      {
+        "id": "visual-review.md",
+        "description": "生成前预期、实际截图复审、缺陷与修正复验，不以评分替代证据。",
+        "path": "methods/prototype-plan/references/visual-review.md"
+      },
+      {
+        "id": "third-party-skills.md",
+        "description": "第三方设计方法固定来源、改编范围、许可和可选专用 Skill。",
+        "path": "methods/prototype-plan/references/third-party-skills.md"
+      },
+      {
+        "id": "license-apache-2.0.txt",
+        "description": "第三方方法随包保留的完整许可；核对再分发时读取。",
+        "path": "methods/prototype-plan/references/license-apache-2.0.txt"
+      },
+      {
+        "id": "license-impeccable.txt",
+        "description": "第三方方法随包保留的完整许可；核对再分发时读取。",
+        "path": "methods/prototype-plan/references/license-impeccable.txt"
+      },
+      {
+        "id": "license-ui-ux-pro-max.txt",
+        "description": "第三方方法随包保留的完整许可；核对再分发时读取。",
+        "path": "methods/prototype-plan/references/license-ui-ux-pro-max.txt"
+      },
+      {
+        "id": "license-web-interface-guidelines.txt",
+        "description": "第三方方法随包保留的完整许可；核对再分发时读取。",
+        "path": "methods/prototype-plan/references/license-web-interface-guidelines.txt"
+      },
+      {
+        "id": "canvas.md",
+        "description": "内置画布。启动、页面状态与视口、原型编辑、反馈、版本和导出。",
+        "path": ".agents/skills/pm-studio/references/canvas.md"
       }
     ]
   },
@@ -1134,7 +1184,7 @@
     "id": "meeting-synthesis",
     "version": "2.0.0",
     "module": "M4",
-    "description": "会议声明与采纳决定关联。从原始记录提取议题、事实和观点。 区分已作决定、建议、未决问题和行动项。 为决定保留发言依据，行动项附责任与期限。",
+    "description": "从会议讨论整理纪要，区分结论与待确认事项。从原始记录提取议题、事实和观点。 区分已作决定、建议、未决问题和行动项。 为决定保留发言依据，行动项附责任与期限。",
     "inputs": [
       "TaskContract",
       "ContextBundle",

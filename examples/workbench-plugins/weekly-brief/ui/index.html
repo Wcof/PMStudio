@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本周简报</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; font: 14px/1.55 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #172033; background: #f4f7fb; }
+  .card { background: #fff; border: 1px solid #dbe3ef; border-radius: 12px; padding: 16px 18px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  h2 { margin: 0; font-size: 18px; }
+  .tag { color: #5c6b82; font-size: 12px; }
+  ul { margin: 12px 0 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  button { border: 1px solid #b9c7dc; background: #fff; border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  #context { margin-top: 10px; font-size: 12px; color: #4b5c73; }
+</style>
+</head>
+<body>
+  <section class="card" aria-label="本周简报插槽卡片">
+    <div class="head"><h2>本周简报</h2><span class="tag">weekly-brief · 插槽视图</span></div>
+    <p class="tag">非 PM 角色插件：不启动后台进程，只挂载一个沙箱化首页卡片。</p>
+    <ul>
+      <li>三条重点：需求、进度、风险。</li>
+      <li>一条下周计划：动作 + 时间点。</li>
+    </ul>
+    <div class="actions">
+      <button id="context-btn" type="button">读取工作台上下文</button>
+      <button id="notify-btn" type="button">发送一条提醒</button>
+    </div>
+    <div id="context">尚未读取上下文</div>
+  </section>
+<script>
+  var params = new URLSearchParams(location.hash.slice(1));
+  var channel = params.get('pm_channel') || '';
+  var sequence = 0;
+  var pending = {};
+  function tell(action, payload) {
+    return new Promise(function (resolve) {
+      var id = 'wb-' + (++sequence);
+      pending[id] = resolve;
+      window.parent.postMessage({ protocol: 'pm-studio-plugin-v2', channel: channel, request_id: id, action: action, payload: payload || {} }, '*');
+    });
+  }
+  window.addEventListener('message', function (event) {
+    var msg = event.data;
+    if (!msg || msg.protocol !== 'pm-studio-plugin-v2' || msg.channel !== channel) return;
+    var resolve = pending[msg.request_id];
+    if (!resolve) return;
+    delete pending[msg.request_id];
+    resolve(msg);
+  });
+  document.getElementById('context-btn').onclick = function () {
+    tell('getContext', {}).then(function (reply) {
+      document.getElementById('context').textContent = reply.ok
+        ? '上下文：' + (reply.result.project ? reply.result.project.name + ' / ' + reply.result.project.key : '个人工作台') + ' · ' + reply.result.theme
+        : '读取失败：' + (reply.error || '未知错误');
+    });
+  };
+  document.getElementById('notify-btn').onclick = function () {
+    tell('notify', { text: '周报卡片已准备就绪' });
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "browser": [
+    "index.html",
+    "studio.css",
+    "studio.mjs",
+    "inspector.mjs",
+    "export-panel.mjs",
+    "viewport.mjs",
+    "cursors.mjs"
+  ],
+  "runtime": [
+    "server.mjs",
+    "catalog.mjs",
+    "project.mjs",
+    "source.mjs",
+    "export.mjs",
+    "package.mjs",
+    "bridge.js",
+    "measure.mjs"
+  ],
+  "types": {
+    "html": "text/html",
+    "htm": "text/html",
+    "css": "text/css",
+    "js": "text/javascript",
+    "mjs": "text/javascript",
+    "json": "application/json",
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "gif": "image/gif",
+    "webp": "image/webp",
+    "svg": "image/svg+xml",
+    "ico": "image/x-icon",
+    "avif": "image/avif",
+    "woff": "font/woff",
+    "woff2": "font/woff2",
+    "ttf": "font/ttf",
+    "mp4": "video/mp4",
+    "webm": "video/webm"
+  }
+}

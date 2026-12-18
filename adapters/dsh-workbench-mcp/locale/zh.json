@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PM Studio 工作台 MCP",
+    "description": "把 PM Studio 3.0 MCP 服务接入为 DSH 工具，不增加界面。需要 PATH 中存在 pm-studio 3.0+，或在 cordis.patch.yml 中修改 command。",
+    "detail": "docs/DETAIL.md"
+  }
+}

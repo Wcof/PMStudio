@@ -1,0 +1,57 @@
+{
+  "protocol": 2,
+  "id": "mcp-reference",
+  "name": "MCP 接入模板",
+  "version": "1.0.0",
+  "description": "标准外部 MCP 连接器模板：零外部依赖 Node.js stdio MCP Server，配 Skill 与沙箱面板。",
+  "scope": "personal",
+  "pack": "community",
+  "runtime": {
+    "kind": "mcp"
+  },
+  "mcp": {
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "server.mjs"
+    ],
+    "timeout_ms": 8000
+  },
+  "skills": [
+    {
+      "id": "usage",
+      "title": "MCP 接入说明",
+      "summary": "说明如何调用 echo / add 工具，以及面板如何经 pm-studio-plugin-v2 桥接调用自身 MCP 工具。",
+      "path": "skills/usage/SKILL.md"
+    }
+  ],
+  "contributes": {
+    "views": [
+      {
+        "id": "panel",
+        "title": "MCP 面板",
+        "slot": "home-card",
+        "entry": "ui/panel.html",
+        "order": 60,
+        "standalone": false
+      },
+      {
+        "id": "mcp-panel",
+        "title": "MCP 面板",
+        "slot": "project-tab",
+        "entry": "ui/panel.html",
+        "order": 60,
+        "standalone": false
+      }
+    ],
+    "commands": [
+      {
+        "id": "mcp-reference-echo",
+        "title": "调用 echo 工具",
+        "description": "通过标准 MCP tools/call 回显一句话。",
+        "dispatch_kind": "workbench",
+        "prompt_template": "请通过 mcp-reference 的 echo 工具回显：{{input}}"
+      }
+    ]
+  }
+}

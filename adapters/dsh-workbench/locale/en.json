@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PM Studio workbench",
+    "description": "Shows the PM Studio workbench home inside DeepSeek Harness: human todos, Agent tasks, notifications, metrics, projects and plugin status. Configure the pm-studio binary path in the plugin row if it is not on PATH.",
+    "detail": "docs/DETAIL.md"
+  }
+}

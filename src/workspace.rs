@@ -58,11 +58,11 @@ struct Operation {
     revision: String,
 }
 
-/// 一个请求持有一个工作区锁，丢弃对象时由文件句柄释放。
+/// 一个请求持有一个工作区锁，请求结束时显式释放。
 pub struct Workspace {
     root: PathBuf,
     config: ProjectConfig,
-    _lock: File,
+    _lock: WorkspaceLock,
     operation: Option<Operation>,
 }
 
@@ -114,8 +114,22 @@ impl Workspace {
     pub fn open(root: &Path) -> StudioResult<Self> {
         let root = root.canonicalize()?;
         let lock = acquire_lock(&root)?;
+        let config = Self::configuration(&root)?;
+        let mut workspace = Self {
+            root,
+            config,
+            _lock: lock,
+            operation: None,
+        };
+        workspace.recover()?;
+        workspace.config = serde_json::from_str(&workspace.read(".pm-studio/project.json")?)?;
+        validate_config(&workspace.config)?;
+        Ok(workspace)
+    }
+
+    fn configuration(root: &Path) -> StudioResult<ProjectConfig> {
         let config: ProjectConfig = serde_json::from_slice(&read_bounded(&checked_path(
-            &root,
+            root,
             ".pm-studio/project.json",
         )?)?)?;
         if config.schema_version != 1 {
@@ -126,16 +140,36 @@ impl Workspace {
             ));
         }
         validate_config(&config)?;
-        checked_path(&root, &config.data_root)?;
-        let mut workspace = Self {
+        checked_path(root, &config.data_root)?;
+        Ok(config)
+    }
+
+    /// 浏览项目时只借用已有锁，不创建状态文件，也不执行待恢复的写入。
+    pub(crate) fn inspect(root: &Path) -> StudioResult<Self> {
+        let root = root.canonicalize()?;
+        let file = File::open(checked_path(&root, ".pm-studio/workspace.lock")?)?;
+        file.try_lock_shared()
+            .map_err(|_| StudioError::new("WORKSPACE_BUSY", "项目正在写入", "请稍后刷新"))?;
+        // 界面不展示个人库正文，但修订计算须与写入使用同一份配置。
+        let config = Self::configuration(&root)?;
+        let workspace = Self {
             root,
             config,
-            _lock: lock,
+            _lock: WorkspaceLock(file),
             operation: None,
         };
-        workspace.recover()?;
-        workspace.config = serde_json::from_str(&workspace.read(".pm-studio/project.json")?)?;
-        validate_config(&workspace.config)?;
+        for file in workspace.files(".pm-studio/transactions")? {
+            if file.ends_with(".json") {
+                let journal: Journal = serde_json::from_slice(&workspace.read_bytes(&file)?)?;
+                if journal.receipt.is_none() {
+                    return Err(StudioError::new(
+                        "RECOVERY_REQUIRED",
+                        "项目有未完成的提交",
+                        "请在原宿主打开并恢复项目后再试",
+                    ));
+                }
+            }
+        }
         Ok(workspace)
     }
 
@@ -163,7 +197,7 @@ impl Workspace {
         for (index, root) in self.config.personal_roots.iter().enumerate() {
             let root = root.canonicalize()?;
             let mut paths = Vec::new();
-            collect_files(&root, &root, &mut paths)?;
+            collect_files(&root, &root, &mut paths, None)?;
             paths.sort();
             for path in paths.into_iter().filter(|path| path.ends_with(".md")) {
                 total_bytes += fs::metadata(checked_path(&root, &path)?)?.len();
@@ -274,7 +308,8 @@ impl Workspace {
             return Ok(Vec::new());
         }
         let mut files = Vec::new();
-        collect_files(&self.root, &path, &mut files)?;
+        let artifacts = self.root.join(self.data_path("artifacts"));
+        collect_files(&self.root, &path, &mut files, Some(&artifacts))?;
         files.sort();
         let mut total_bytes = 0;
         for file in &files {
@@ -409,8 +444,20 @@ impl Workspace {
             ));
         }
         let mut paths = BTreeSet::new();
+        let artifacts = self.data_path("artifacts");
         for change in &request.changes {
             checked_path(&self.root, &change.path)?;
+            if Path::new(&change.path)
+                .ancestors()
+                .skip(1)
+                .any(|dir| dir.starts_with(&artifacts) && is_artifact_cache(dir))
+            {
+                return Err(StudioError::new(
+                    "PATH_REJECTED",
+                    &change.path,
+                    "产物目录内的 .cache 和 node_modules 不参与修订，请使用普通目录",
+                ));
+            }
             if change.path == ".pm-studio/project.json" {
                 let config: ProjectConfig = serde_json::from_str(&change.content)?;
                 validate_config(&config)?;
@@ -607,7 +654,18 @@ pub fn checked_path(root: &Path, relative: &str) -> StudioResult<PathBuf> {
     Ok(target)
 }
 
-fn acquire_lock(root: &Path) -> StudioResult<File> {
+/// 显式解锁，避免 fork 继承的句柄将锁延长到无关子进程 exec 或退出。
+struct WorkspaceLock(File);
+
+impl Drop for WorkspaceLock {
+    fn drop(&mut self) {
+        if let Err(error) = self.0.unlock() {
+            eprintln!("PM Studio 工作区解锁失败：{error}");
+        }
+    }
+}
+
+fn acquire_lock(root: &Path) -> StudioResult<WorkspaceLock> {
     let path = checked_path(root, ".pm-studio/workspace.lock")?;
     let lock = OpenOptions::new()
         .read(true)
@@ -622,7 +680,7 @@ fn acquire_lock(root: &Path) -> StudioResult<File> {
             "等待当前写入结束后重试",
         )
     })?;
-    Ok(lock)
+    Ok(WorkspaceLock(lock))
 }
 
 fn read_bounded(path: &Path) -> StudioResult<Vec<u8>> {
@@ -643,7 +701,23 @@ fn read_limit(path: &Path, limit: u64) -> StudioResult<Vec<u8>> {
     Ok(bytes)
 }
 
-fn collect_files(root: &Path, directory: &Path, output: &mut Vec<String>) -> StudioResult<()> {
+fn is_artifact_cache(directory: &Path) -> bool {
+    matches!(
+        directory.file_name().and_then(|name| name.to_str()),
+        Some(".cache" | "node_modules")
+    )
+}
+
+fn collect_files(
+    root: &Path,
+    directory: &Path,
+    output: &mut Vec<String>,
+    artifacts: Option<&Path>,
+) -> StudioResult<()> {
+    // 在统计文件数和字节数前跳过原型构建目录，个人库及其他业务目录保持原规则。
+    if artifacts.is_some_and(|root| directory.starts_with(root)) && is_artifact_cache(directory) {
+        return Ok(());
+    }
     if directory
         .strip_prefix(root)
         .map_or(0, |path| path.components().count())
@@ -674,7 +748,7 @@ fn collect_files(root: &Path, directory: &Path, output: &mut Vec<String>) -> Stu
             .to_string();
         let target = checked_path(root, &relative)?;
         if entry.file_type()?.is_dir() {
-            collect_files(root, &target, output)?;
+            collect_files(root, &target, output, artifacts)?;
         } else {
             output.push(relative);
         }
@@ -783,4 +857,29 @@ fn validate_config(config: &ProjectConfig) -> StudioResult<()> {
         roots.push(canonical);
     }
     Ok(())
+}
+
+#[cfg(all(test, unix))]
+mod lock_tests {
+    use super::*;
+
+    #[test]
+    fn releasing_workspace_lock_does_not_wait_for_inherited_descriptors() {
+        let directory = tempfile::tempdir().unwrap();
+        fs::create_dir(directory.path().join(".pm-studio")).unwrap();
+        let lock = acquire_lock(directory.path()).unwrap();
+        // dup 与 fork 继承句柄共享 open file description；模拟子进程尚未 exec。
+        let inherited = lock.0.try_clone().unwrap();
+        assert_eq!(
+            acquire_lock(directory.path()).err().unwrap().code,
+            "WORKSPACE_BUSY"
+        );
+        drop(lock);
+        let next_request = acquire_lock(directory.path());
+        drop(inherited);
+        assert!(
+            next_request.is_ok(),
+            "请求结束必须释放锁，不能等待无关子进程关闭继承句柄"
+        );
+    }
 }

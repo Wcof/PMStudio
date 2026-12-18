@@ -1,0 +1,15 @@
+{
+  "protocol": 1,
+  "id": "example-todos",
+  "name": "示例待办",
+  "version": "1.0.0",
+  "description": "声明式示例：从 JSON 文件读取人的待办、消息和指标，不执行代码。",
+  "scope": "personal",
+  "runtime": { "kind": "declarative" },
+  "capabilities": {
+    "todos": true,
+    "notifications": true,
+    "metrics": true,
+    "cards": true
+  }
+}

@@ -1,14 +1,15 @@
 [package]
 name = "pm-studio"
-version = "2.0.0"
+version = "4.0.0"
 edition = "2024"
 rust-version = "1.89"
 description = "Local product workspace for knowledge, decisions, delivery and agent continuity"
 license = "MIT"
 repository = "https://github.com/Wcof/PMStudio"
-include = ["/src/**", "/methods/**", "/adapters/**", "/.agents/skills/pm-studio/**", "/tests/studio.rs", "/build.rs", "/Cargo.toml", "/Cargo.lock", "/README.md", "/README.en.md", "/INSTALL.md", "/LICENSE"]
+include = ["/src/**", "/methods/**", "/adapters/**", "/.agents/skills/pm-studio/**", "/tests/studio.rs", "/tests/setup.rs", "/tests/browser_verification.mjs", "/build.rs", "/Cargo.toml", "/Cargo.lock", "/README.md", "/README.en.md", "/INSTALL.md", "/LICENSE"]
 
 [dependencies]
+png = "=0.18.1"
 rmcp = { version = "=3.12.1", features = ["server", "transport-io"] }
 scraper = { version = "=0.29.0", default-features = false }
 serde = { version = "1", features = ["derive"] }

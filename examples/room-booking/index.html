@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>间序 · 会议室预约</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="booking.js" defer></script>
+</head>
+<body data-trace-page="rooms">
+  <header><div class="wrap bar">
+    <strong class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#2158db" rx="10"/><path fill="white" d="M8 9h12v4h-8v15H8zm8 7 12-8v19l-12 4z"/></svg>间序</strong>
+    <span class="app-name">会议室预约</span><span class="spacer"></span>
+    <nav aria-label="演示身份"><button id="member" aria-pressed="true">成员</button><button id="admin" aria-pressed="false">管理员</button></nav>
+    <span id="avatar">林</span><b id="identity">林知夏</b>
+  </div></header>
+  <main class="wrap" data-trace-ref="brief">
+    <section id="schedule">
+      <div class="toolbar">
+        <h1>会议室日程</h1><button id="today">今天</button>
+        <button class="icon prev" id="prev" aria-label="前一天"></button><button class="icon next" id="next" aria-label="后一天"></button>
+        <strong id="date" aria-live="polite"></strong><span class="spacer"></span>
+        <button class="primary" id="create"><span aria-hidden="true">＋</span> 新建预约</button>
+      </div>
+      <div class="workspace">
+        <aside>
+          <section class="panel calendar">
+            <div class="bar"><h2 id="month"></h2><span class="spacer"></span><button class="icon prev" aria-label="上月" id="lastMonth"></button><button class="icon next" aria-label="下月" id="nextMonth"></button></div>
+            <div id="days"></div>
+          </section>
+          <section class="panel upcoming"><h2>我的预约 <span id="count"></span></h2><div id="mine"></div></section>
+          <small>演示数据 · 刷新后重置</small>
+        </aside>
+        <section class="panel board" aria-label="各会议室时段">
+          <div class="bar key"><span>点击空白时段预约</span><span class="spacer"></span><i></i>空闲<i class="own"></i>我的预约<i class="taken"></i>已占用<i class="past"></i>已过</div>
+          <div id="columns"></div><div id="slots"></div>
+        </section>
+      </div>
+    </section>
+    <section id="records" hidden>
+      <div class="toolbar"><h1>全部预约</h1><span id="total"></span><span class="spacer"></span><button id="export" class="primary">导出 CSV</button></div>
+      <section class="panel"><div class="filters bar">
+        <label>开始日期<input type="date" id="from"></label><label>结束日期<input type="date" id="to"></label><label>会议室<select id="filter"><option value="">全部会议室</option></select></label><button id="clear">重置筛选</button>
+      </div><table><thead><tr><th>会议主题</th><th>会议室</th><th>预约人</th><th>日期</th><th>时间</th><th>状态</th><th>预约编号</th></tr></thead><tbody></tbody></table><p id="empty" role="status"></p></section>
+      <p>导出范围与当前列表一致，含已取消记录。演示数据刷新后重置。</p>
+    </section>
+  </main>
+  <dialog aria-labelledby="heading">
+    <div class="bar"><h2 id="heading"></h2><span class="spacer"></span><button class="icon" id="close" aria-label="关闭">×</button></div>
+    <p id="context"></p>
+    <form id="form" novalidate>
+      <div id="fields">
+        <label>会议主题<input id="topic" placeholder="例如，产品周会" maxlength="60" required></label>
+        <label>会议室<select id="room"></select></label>
+        <div class="bar"><label>开始时间<select id="start"></select></label><label>结束时间<select id="end"></select></label></div>
+        <small>每 30 分钟一格，单次最长 4 小时</small>
+      </div>
+      <p id="detail"></p><p id="error" role="alert"></p>
+      <footer><button type="button" id="back">返回</button><button class="primary" id="submit">确认预约</button></footer>
+    </form>
+  </dialog>
+  <div role="status" id="notice"></div>
+</body>
+</html>

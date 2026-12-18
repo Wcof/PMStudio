@@ -2,6 +2,12 @@
 
 登记文件为 `registry.json`，正文位于各目录的 `method.md`。构建时打包进入程序，查询仅返回摘要，读取返回指定方法正文和版本。新增方法应同时更新登记、独立行为用例与来源。
 
+`method_search` 优先返回明确点名的现行方法 ID 和历史 `pm-*` 别名。未点名时结合登记摘要、输入输出与随包 V1 元数据中的领域词匹配。只借用检索词，任务执行仍按现行协议。需要核对候选时在构建调试版 CLI 后运行 `node evals/check-method-search.mjs`，检查目标方法是否出现在第一项或前五项。相同问题指向不同方法的场景单列。
+
+设计约束由 `prototype-plan` 按需提供：`design-style.md` 为入口，`platform-web.md`、`platform-mobile.md` 和 `visual-review.md` 提供可离线执行的正文；`third-party-skills.md` 及许可文件记录改编来源。外部链接只作追溯和更新，读取规范不需要联网。
+
+原型统一使用自研画布。通过 `method_read` 读取 `prototype-plan` 的 [canvas.md](../.agents/skills/pm-studio/references/canvas.md)，按手册启动、复核并交付。M4 管理原型计划和验收，M7 通过 `design_snapshot` 提供画板与反馈。
+
 | 方法 | 模块 | V1 来源 |
 | --- | --- | --- |
 | [workspace-setup](workspace-setup/method.md) | M1 | pm-setup |

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PM Studio</title>
+    <link rel="stylesheet" href="./studio.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <div id="app">
+      <main class="landing">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="23" height="23"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5" /></svg>
+          </span>
+          PM Studio
+        </div>
+        <h1>工作台</h1>
+        <div class="stack">
+          <p class="small">工作台未加载时，可以重新连接本地工作台。</p>
+          <div><a class="button" href="">重新加载</a></div>
+          <details>
+            <summary>本地工作台已关闭？</summary>
+            <p>在 PMStudio 目录运行 <code>./target/debug/pm-studio studio</code>，使用新打开的页面。</p>
+          </details>
+        </div>
+      </main>
+    </div>
+    <dialog aria-labelledby="dialog-title"></dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>

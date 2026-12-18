@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "id": "reading",
+      "title": "阅读清单",
+      "items": [
+        { "title": "示例条目", "summary": "声明式卡片由插件数据文件提供", "badge": "示例" }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 .DS_Store
 .pytest_cache/
 .tmp/
+.pm-studio/canvas/
 target/
 .venv/
 .rqg/

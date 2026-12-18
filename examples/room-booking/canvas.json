@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "间序 · 会议室预约",
+  "pages": [
+    {
+      "file": "index.html",
+      "group": "会议室预约",
+      "states": { "schedule": "会议室日程", "create": "新建预约", "cancel": "确认取消", "records": "管理记录" }
+    }
+  ],
+  "links": [["index.html?state=schedule", "index.html?state=create"], ["index.html?state=cancel", "index.html?state=records"]]
+}

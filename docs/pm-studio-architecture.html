@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PM Studio 2.0 已确认架构，交互讲解六个职责模块、协作方式、工作流与持续记忆。">
+  <meta name="description" content="PM Studio 2.5.0 架构，交互讲解七个职责模块、协作方式、工作流与持续记忆。">
   <title>PM Studio · 架构与工作流</title>
   <style>
     :root {
@@ -70,8 +70,9 @@
     .module[data-module="orchestrator"] { grid-column: 3 / span 2; grid-row: 2; }
     .module[data-module="memory"] { grid-column: 1 / span 2; grid-row: 2; }
     .module[data-module="capabilities"] { grid-column: 5 / span 2; grid-row: 2; }
-    .module[data-module="knowledge"] { grid-column: 2 / span 2; grid-row: 3; }
-    .module[data-module="delivery"] { grid-column: 4 / span 2; grid-row: 3; }
+    .module[data-module="design"] { grid-column: 3 / span 2; grid-row: 3; }
+    .module[data-module="knowledge"] { grid-column: 1 / span 2; grid-row: 3; }
+    .module[data-module="delivery"] { grid-column: 5 / span 2; grid-row: 3; }
     .diagram-caption { color: var(--secondary); font-size: 13px; padding: 6px 20px 0; }
     .detail { border-left: 2px solid var(--accent); padding: 5px 0 8px 24px; }
     .detail-kicker { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
@@ -220,6 +221,7 @@
       .module[data-module="orchestrator"] { grid-column: 1 / -1; grid-row: 2; }
       .module[data-module="knowledge"] { grid-column: 1; grid-row: 3; }
       .module[data-module="delivery"] { grid-column: 2; grid-row: 3; }
+      .module[data-module="design"] { grid-column: 1 / -1; grid-row: 5; }
       .module[data-module="memory"] { grid-column: 1; grid-row: 4; }
       .module[data-module="capabilities"] { grid-column: 2; grid-row: 4; }
       .module strong { font-size: 14px; }
@@ -274,7 +276,7 @@
       </div>
       <div class="intro-copy">
         <p>需要思考时，展开成熟方案，讨论自己的取舍。需要结果时，直接完成本次交付。每一轮工作都可以接着上一轮继续。</p>
-        <p class="small">首版建议接入现有 Agent 环境，使用个人可维护的本地文件保存项目资料。下面六个模块表示职责，具体界面形态仍可讨论。</p>
+        <p class="small">七个模块共用一个项目。点选设计工作台，查看原型、反馈和交付验收如何衔接。</p>
       </div>
     </div>
 
@@ -288,7 +290,7 @@
       </div>
       <div class="architecture">
         <div class="diagram-shell">
-          <div class="diagram" id="architecture-diagram" role="group" aria-label="PM Studio 六个模块，任务编排连接项目工作区、知识研讨、交付验证、记忆和能力接入">
+          <div class="diagram" id="architecture-diagram" role="group" aria-label="PM Studio 七个模块，任务编排连接项目工作区、知识研讨、交付验证、记忆、能力接入和设计工作台">
             <svg class="connections" id="connections" aria-hidden="true">
               <defs>
                 <marker id="arrow-normal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--line-strong)"></path></marker>
@@ -301,6 +303,7 @@
             <button type="button" class="module" data-module="memory" aria-pressed="false" aria-controls="module-detail"><strong>知识与记忆</strong><span>内部知识库 · LLM Wiki<br>个人经验、项目事实与来源</span></button>
             <button type="button" class="module" data-module="capabilities" aria-pressed="false" aria-controls="module-detail"><strong>能力接入</strong><span>方法资料、Skills、MCP<br>生成与检查工具</span></button>
             <button type="button" class="module" data-module="knowledge" aria-pressed="false" aria-controls="module-detail"><strong>知识展开与研讨</strong><span>内求模型 · 外求资料<br>结合内部知识库综合判断</span></button>
+            <button type="button" class="module" data-module="design" aria-pressed="false" aria-controls="module-detail"><strong>设计工作台</strong><span>画板、反馈与版本<br>编辑和导出可运行原型</span></button>
             <button type="button" class="module" data-module="delivery" aria-pressed="false" aria-controls="module-detail"><strong>交付与验证</strong><span>文档、Demo 与项目增量<br>按本次范围检查结果</span></button>
           </div>
           <p class="diagram-caption">连线表示任务与结果的往返。初版可以由同一个 Agent 承担这些职责，专业工具按实际任务接入。</p>
@@ -421,7 +424,7 @@
         <div><h3>持续对照规格与成果</h3><p>参考从现有材料进入任务，以及交付后更新规格的方式，用于已有项目迭代。</p><a href="https://www.chatprd.ai/docs/mcp-model-context-protocol-integration" target="_blank" rel="noopener noreferrer">ChatPRD</a> · <a href="https://github.com/anthropics/knowledge-work-plugins/tree/main/product-management" target="_blank" rel="noopener noreferrer">Anthropic 产品管理插件</a></div>
       </div>
     </section>
-    <footer><p>PM Studio 2.0 · 架构与工作流 · 2026-12-02</p><p>本页演示已讨论的职责和工作流。Rust 选型、运行边界和分阶段迁移见改造方案。外部参考依据公开资料，竞品效果尚未进行统一实跑。</p><p><a href="pm-studio-upgrade-plan.html">查看 2.0 改造方案</a> · <a href="pm-tools-research-2026-12-02.md">查看调研记录</a> · <a href="../ROADMAP.md">查看当前仓库状态</a></p></footer>
+    <footer><p>PM Studio 2.5.0 · 架构与工作流 · 2026-12-13</p><p>本页演示已讨论的职责和工作流。Rust 选型、运行边界和分阶段迁移见改造方案。外部参考依据公开资料，竞品效果尚未进行统一实跑。</p><p><a href="pm-studio-upgrade-plan.html">查看 2.0 改造方案</a> · <a href="pm-tools-research-2026-12-02.md">查看调研记录</a> · <a href="../ROADMAP.md">查看当前仓库状态</a></p></footer>
   </main>
   <script>
     'use strict';
@@ -450,13 +453,21 @@
         output: '有来源区分的候选方案、选择理由、业务规则和待核实内容。',
         collaboration: '任务编排确定模型与搜索的主次，能力接入执行检索，知识库提供项目背景。结论用于研讨或交付，采纳后持续回写。'
       },
+      design: {
+        name: '设计工作台',
+        summary: '在同一份原型上编辑、演示并接续反馈。',
+        input: '项目内的 HTML、样式、脚本、素材与可选的画板清单。',
+        duties: ['让单页、总览、演示与试用共用原稿。', '保留布局、版本与标注，处理外部修改冲突。', '列出导出文件，向下一个模型提供待处理意见。'],
+        output: '画板与状态、连线、资源范围、待处理反馈和原型导出。',
+        collaboration: 'M2 返回原型目录，M7 提供设计快照。M4 根据当前文件重新核对业务和视觉证据。'
+      },
       delivery: {
         name: '交付与验证',
-        summary: '依据本次范围生成可用成果，并检查内容、行为和相关一致性。',
+        summary: '以随包设计规范和任务依据形成方向，制作成果并检查内容、行为与视觉。',
         input: '本次范围、已采用规则、验收条件，以及已有规格、原型或代码。',
-        duties: ['制作所需的文档、Demo 或已有项目增量。', '依据影响范围更新相关成果，保留它们与业务依据的联系。', '检查本次交付，修复失败项，记录已完成与未完成的部分。'],
+        duties: ['设计方向与约束 → 代表页面 → 完整交付 → 功能及视觉复审；按目标读取内置 Web、H5、小程序与 App 规范。', '依据影响范围更新成果，保留设计与业务依据；联网研究用于增强，断网仍可读取规范。', '检查真实画面、任务和平台行为，修复失败项；明确当前竞品未核验和实际未完成部分。'],
         output: '经过相应检查的交付物、变更说明和实际验证结果。',
-        collaboration: '通过任务编排调用生成与检查工具。业务问题回到研讨，实际结果按任务范围进入项目记录。'
+        collaboration: 'M3 提供研究观察，M5 保存已认可方向，M6 提供工具与本地方法。M7 提供原型资源，M4 负责设计约束和复审，视觉自评不代替用户认可。'
       },
       memory: {
         name: '知识与记忆',
@@ -485,6 +496,7 @@
           { module: 'orchestrator', title: '读取背景与范围', description: '先检索个人经验和已有项目资料，识别本轮研讨重点与临时演示范围。', input: '商城想法、演示对象、已有约束与内部知识库。', output: '本轮背景、预期范围和知识工作重点。', next: '把目标、约束与知识主次交给知识研讨。' },
           { module: 'knowledge', title: '综合形成方案', description: '按所选主次调动模型知识和外部材料，结合已有记录，形成商品、下单、履约等业务结构与主要选择。', input: '用户目标、模型候选方案、检索材料和知识库依据。', output: '推荐的起步方案、来源依据与值得比较的差异。', next: '由你指出想深入或偏离目标的地方，知识缺口继续展开或检索。' },
           { module: 'knowledge', title: '收敛演示范围', description: '把讨论收敛到这次需要的页面和行为，例如商品选择、购物车和模拟下单。', input: '你对候选方案的选择与补充。', output: '已采纳取舍、临时假设和演示完成条件。', next: '任务编排把选定范围交给交付模块。' },
+          { module: 'design', title: '在画布上核对流程', description: '用同一份页面检查状态和连线，收集反馈，修改原稿。', input: '商城的业务页面和状态。', output: '可编辑画板和待核对意见。', next: '按当前文件核对交付与证据。' },
           { module: 'delivery', title: '制作并检查', description: '按选定范围制作 Demo，调用适合的生成与检查工具，核对页面内容和关键操作。', input: '页面范围、业务规则与完成条件。', output: '可打开、可操作的 Demo，以及检查结果。', next: '把交付物和必要说明带回工作区。' },
           { module: 'workspace', title: '决定如何继续', description: '你可以直接反馈并继续改，也可以结束任务。决定长期维护时，再把相关材料纳入项目。', input: '当前 Demo、关键假设和你的反馈。', output: '本次成果及下一步选择。', next: '下一轮从当前成果继续，范围变化交给任务编排。' }
         ]
@@ -637,7 +649,8 @@
         { node: 'memory', label: '读取与回写' },
         { node: 'capabilities', label: '按需调用' },
         { node: 'knowledge', label: '方案与取舍' },
-        { node: 'delivery', label: '成果与反馈' }
+        { node: 'design', label: '原型与反馈' },
+        { node: 'delivery', label: '交付与证据' }
       ];
       const shapes = [];
       edges.forEach(edge => {
@@ -649,6 +662,10 @@
           path = `M ${target.x} ${target.bottom + 5} L ${center.x} ${center.top - 5}`;
           labelX = center.x + 43;
           labelY = (target.bottom + center.top) / 2 - 8;
+        } else if (edge.node === 'design') {
+          path = `M ${center.x} ${center.bottom + 5} V ${target.top - 5}`;
+          labelX = center.x + 40;
+          labelY = target.top - 24;
         } else if (edge.node === 'memory' || edge.node === 'capabilities') {
           const leftSide = edge.node === 'memory';
           const startX = leftSide ? center.left - 5 : center.right + 5;

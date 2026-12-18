@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "id": "example-1",
+      "title": "整理本周产品反馈",
+      "notes": "来自示例插件，可在工作台首页完成",
+      "status": "open",
+      "priority": "high",
+      "due": "2026-12-20"
+    }
+  ]
+}

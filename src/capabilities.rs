@@ -47,22 +47,48 @@ pub fn search(query: &str, limit: usize) -> StudioResult<serde_json::Value> {
             "提供任务目的和 1 至 52 条限制",
         ));
     }
-    let terms = search_terms(query);
+    let mut terms = search_terms(query);
+    // 中英文相邻时也保留完整 ID 和业务缩写，如「用 /pm-ia梳理」。
+    terms.extend(
+        query
+            .split(|ch: char| !ch.is_ascii_alphanumeric() && ch != '-' && ch != '_')
+            .filter(|word| word.len() >= 2 && word.bytes().any(|b| b.is_ascii_alphabetic()))
+            .map(str::to_ascii_lowercase),
+    );
     let mut matches = catalog()?
         .into_iter()
         .filter_map(|method| {
+            // 只使用随包来源元数据中的领域词，不把历史流程或参考正文加入搜索结果。
+            let vocabulary = method
+                .references
+                .iter()
+                .find(|r| r.id == "v1-source.md")
+                .and_then(|r| {
+                    r.content
+                        .lines()
+                        .find_map(|line| line.strip_prefix("description: "))
+                })
+                .and_then(|line| line.split_once("mentions "))
+                .map_or("", |(_, terms)| terms);
             let searchable = format!(
-                "{} {} {} {}",
+                "{} {} {} {} {}",
                 method.id,
                 method.description,
                 method.inputs.join(" "),
-                method.outputs.join(" ")
+                method.outputs.join(" "),
+                vocabulary
             )
             .to_lowercase();
-            let score = terms
-                .iter()
-                .filter(|term| searchable.contains(term.as_str()))
-                .count();
+            let named = terms.contains(&method.id)
+                || method
+                    .inputs
+                    .iter()
+                    .any(|id| id.starts_with("pm-") && terms.contains(id));
+            let score = usize::from(named) * terms.len()
+                + terms
+                    .iter()
+                    .filter(|term| searchable.contains(term.as_str()))
+                    .count();
             if score == 0 {
                 None
             } else {

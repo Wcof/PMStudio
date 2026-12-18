@@ -1,0 +1,6 @@
+interface:
+  display_name: "PM Studio"
+  short_description: "产品需求研讨、PRD 与原型交付，保存决定并持续接续产品迭代"
+  default_prompt: "用 $pm-studio 帮我做一个需求，先梳理目标和范围。"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,40 @@
+{
+  "protocol": 2,
+  "id": "weekly-brief",
+  "name": "周报工作台",
+  "version": "1.0.0",
+  "description": "非 PM 角色的个人周报与内容运营插槽插件：零后台进程，只贡献首页卡片、快捷指令与一份写作 Skill。",
+  "scope": "personal",
+  "pack": "community",
+  "runtime": { "kind": "slot" },
+  "skills": [
+    {
+      "id": "brief-style",
+      "title": "简报写作风格",
+      "summary": "把一周事项整理成三条重点与一条下周计划的克制写法。",
+      "path": "skills/brief-style/SKILL.md"
+    }
+  ],
+  "capabilities": { "cards": { "file": "cards.json" } },
+  "contributes": {
+    "views": [
+      {
+        "id": "weekly-brief-main",
+        "title": "本周简报",
+        "slot": "home-card",
+        "entry": "ui/index.html",
+        "order": 50,
+        "standalone": false
+      }
+    ],
+    "commands": [
+      {
+        "id": "weekly-brief-agent",
+        "title": "让 Agent 整理本周简报",
+        "description": "向宿主 Agent 派发一次周报整理请求。",
+        "dispatch_kind": "workbench",
+        "prompt_template": "请按本周记录整理一份三条重点的周报：{{input}}"
+      }
+    ]
+  }
+}

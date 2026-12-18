@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PM Studio 工作台",
+    "description": "在 DeepSeek Harness 中显示 PM Studio 工作台首页：人的待办、Agent 任务、消息通知、统计指标、项目概览与插件状态。若 pm-studio 不在 PATH，请在插件行配置 binary 路径。",
+    "detail": "docs/DETAIL.md"
+  }
+}

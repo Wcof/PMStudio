@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "key": "example-feedback",
+      "label": "待整理反馈",
+      "value": 3,
+      "unit": "条",
+      "detail": "示例插件指标"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  {"id":"availability","source_refs":["brief","journeys"],"status":"assumed","actor":"成员","precondition":"选定日期与房间","decision":"08:00 至 20:00 每半小时一格，仅允许未来开始，单次最多 4 小时。","effect":"显示所有房间的有效空档。","failure":"已过或占用的时段不能发起新预约。"},
+  {"id":"reserve","source_refs":["brief","journeys"],"status":"assumed","actor":"成员","precondition":"指定房间、日期、起止时间及主题","decision":"提交时重查同房间有效预约，首尾相接可约，时间重叠拒绝。","effect":"新增一条有效记录，在日程与我的预约同时可见。","failure":"主题空白、时段无效或已被占用时保留表单，记录不变。"},
+  {"id":"cancel","source_refs":["brief","journeys"],"status":"assumed","actor":"成员","precondition":"查看预约详情","decision":"成员只能取消本人尚未开始的有效预约，需二次确认。","effect":"释放原时段，保留已取消记录与取消时间。","failure":"他人、已开始或已取消的预约不可取消。"},
+  {"id":"export","source_refs":["brief","journeys"],"status":"assumed","actor":"管理员","precondition":"切换到管理视图","decision":"默认查看全部记录，CSV 按当前日期范围与房间筛选，包含已取消记录。","effect":"导出与列表相同的记录和顺序。","failure":"日期倒置或无结果时不能导出，成员不能导出。"}
+]

@@ -2,6 +2,7 @@
 
 pub mod alignment;
 pub mod prototype;
+pub mod verification;
 
 use crate::{
     contracts::{ChangeSet, FileChange, StudioError, StudioResult, digest, validate_id},
@@ -30,6 +31,8 @@ pub struct ArtifactManifest {
     pub input_digests: BTreeMap<String, String>,
     pub artifact_digest: String,
     #[serde(default)]
+    pub verification_digest: String,
+    #[serde(default)]
     pub file_digests: BTreeMap<String, String>,
     #[serde(default)]
     pub prototype_pages: BTreeMap<String, String>,
@@ -37,6 +40,13 @@ pub struct ArtifactManifest {
     pub reports: Vec<CheckReport>,
     #[serde(default)]
     pub prototype_plan: Option<prototype::PrototypePlan>,
+    #[serde(default)]
+    pub verification_cases: Vec<verification::VerificationCase>,
+    #[serde(default)]
+    pub business_rules: Vec<verification::BusinessRule>,
+    /// 文档及对应原型共享的完整规则定义文件；旧记录可读但须补齐后重验。
+    #[serde(default)]
+    pub rule_contract: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, rmcp::schemars::JsonSchema)]
@@ -46,6 +56,8 @@ pub struct CheckReport {
     pub executor: String,
     pub check: String,
     pub status: CheckStatus,
+    /// 首项为 ExecutionEvidence JSON（schema_version、target_digest、executor、check、results）。
+    /// results 逐项保存 case_id、actual 和 evidence；预期值取自登记的 verification_cases。
     pub evidence: Vec<String>,
     pub limitations: Vec<String>,
     #[serde(default)]
@@ -75,6 +87,12 @@ pub struct RegisterInput {
     pub supporting_files: Vec<String>,
     #[serde(default)]
     pub prototype_pages: BTreeMap<String, String>,
+    #[serde(default)]
+    pub verification_cases: Vec<verification::VerificationCase>,
+    #[serde(default)]
+    pub business_rules: Vec<verification::BusinessRule>,
+    #[serde(default)]
+    pub rule_contract: Option<String>,
 }
 
 pub fn register(
@@ -92,6 +110,9 @@ pub fn register(
         prototype_plan,
         supporting_files,
         prototype_pages,
+        verification_cases,
+        business_rules,
+        rule_contract,
     } = request;
     let id = id.as_str();
     validate_id(id)?;
@@ -129,6 +150,9 @@ pub fn register(
         }
     }
     checks.push("content".into());
+    if kind == ArtifactKind::Document {
+        checks.push("business_review".into());
+    }
     if kind == ArtifactKind::Prototype {
         let plan = prototype_plan.as_ref().ok_or_else(|| {
             StudioError::new(
@@ -157,6 +181,7 @@ pub fn register(
             "accessibility".into(),
             "business_content".into(),
             "visual".into(),
+            "layout".into(),
         ]);
     }
     if kind != ArtifactKind::Prototype && (!prototype_pages.is_empty() || prototype_plan.is_some())
@@ -172,11 +197,13 @@ pub fn register(
     }
     checks.sort();
     checks.dedup();
+    verification::validate_cases(&checks, &verification_cases, prototype_plan.as_ref())?;
     let paths = std::iter::once(path.clone())
+        .chain(rule_contract.iter().cloned())
         .chain(supporting_files)
         .chain(prototype_pages.values().cloned())
         .collect::<BTreeSet<_>>();
-    let files = collect_file_digests(workspace, &paths)?;
+    let files = collect_file_digests(workspace, kind, &path, paths)?;
     if files.values().any(String::is_empty) {
         return Err(StudioError::new(
             "INVALID_ARTIFACT",
@@ -184,19 +211,26 @@ pub fn register(
             "补齐产物引用的文件后登记",
         ));
     }
-    let manifest = ArtifactManifest {
-        schema_version: 1,
+    let mut manifest = ArtifactManifest {
+        schema_version: 3,
         id: id.into(),
         kind,
         path,
         input_digests,
         artifact_digest: artifact_digest(&files)?,
+        verification_digest: String::new(),
         file_digests: files,
         prototype_pages,
         required_checks: checks,
         reports: Vec::new(),
         prototype_plan,
+        verification_cases,
+        business_rules,
+        rule_contract,
     };
+    verification::validate_rules(&manifest)?;
+    verification::verify_rule_contract(workspace, &manifest)?;
+    manifest.verification_digest = verification::contract_digest(&manifest)?;
     save_manifest(workspace, &manifest, operation_id, "登记产物与生成基线")?;
     Ok(serde_json::to_value(manifest)?)
 }
@@ -209,11 +243,13 @@ pub fn check(
     operation_id: &str,
 ) -> StudioResult<serde_json::Value> {
     let mut manifest = read_manifest(workspace, id)?;
+    verification::validate_manifest(&manifest)?;
+    verification::verify_rule_contract(workspace, &manifest)?;
     let content = workspace.read(&manifest.path)?;
     let paths = std::iter::once(manifest.path.clone())
         .chain(manifest.file_digests.keys().cloned())
         .collect();
-    let current_files = collect_file_digests(workspace, &paths)?;
+    let current_files = collect_file_digests(workspace, manifest.kind, &manifest.path, paths)?;
     let current = artifact_digest(&current_files)?;
     if current != manifest.artifact_digest {
         return Err(StudioError::new(
@@ -237,22 +273,11 @@ pub fn check(
         }
     }
     for mut report in reports {
-        report.evidence_digests.clear();
-        for path in &report.evidence {
-            let bytes = workspace.read_bytes(path)?;
-            if bytes.is_empty() {
-                return Err(StudioError::new(
-                    "INVALID_EVIDENCE",
-                    path,
-                    "证据文件必须包含实际执行结果",
-                ));
-            }
-            report.evidence_digests.insert(path.clone(), digest(&bytes));
-        }
+        report.evidence_digests = verification::verify_report(workspace, &manifest, &report)?;
         manifest.reports.retain(|old| old.check != report.check);
         manifest.reports.push(report);
     }
-    let findings = if manifest.kind == ArtifactKind::Prototype {
+    let mut findings = if manifest.kind == ArtifactKind::Prototype {
         let plan = manifest
             .prototype_plan
             .as_ref()
@@ -276,6 +301,19 @@ pub fn check(
     } else {
         Vec::new()
     };
+    if manifest.kind == ArtifactKind::Prototype {
+        for path in manifest
+            .file_digests
+            .keys()
+            .filter(|path| path.ends_with(".html"))
+        {
+            findings.extend(prototype::inspect_links(
+                &workspace.read(path)?,
+                path,
+                &manifest.file_digests,
+            )?);
+        }
+    }
     let content_ok = !content.trim().is_empty() && findings.is_empty();
     manifest.reports.retain(|old| old.check != "content");
     manifest.reports.push(CheckReport {
@@ -316,8 +354,21 @@ pub fn status(workspace: &Workspace, id: &str) -> StudioResult<serde_json::Value
     let paths = std::iter::once(manifest.path.clone())
         .chain(manifest.file_digests.keys().cloned())
         .collect();
-    let files = collect_file_digests(workspace, &paths)?;
+    let files = collect_file_digests(workspace, manifest.kind, &manifest.path, paths)?;
     let current = artifact_digest(&files)?;
+    let mut verification_issues = Vec::new();
+    if let Err(error) = verification::validate_manifest(&manifest) {
+        verification_issues.push(error.to_string());
+    }
+    if let Err(error) = verification::verify_rule_contract(workspace, &manifest) {
+        verification_issues.push(error.to_string());
+    }
+    let mut invalid_reports = BTreeSet::new();
+    for path in files.keys() {
+        if !manifest.file_digests.contains_key(path) {
+            stale.push(path.clone());
+        }
+    }
     for (path, expected) in &manifest.file_digests {
         if files.get(path) != Some(expected) {
             stale.push(path.clone());
@@ -327,6 +378,14 @@ pub fn status(workspace: &Workspace, id: &str) -> StudioResult<serde_json::Value
         stale.push(manifest.path.clone());
     }
     for report in &manifest.reports {
+        if report.check != "content" {
+            match verification::verify_report(workspace, &manifest, report) {
+                Ok(digests) if digests == report.evidence_digests => {}
+                _ => {
+                    invalid_reports.insert(report.check.clone());
+                }
+            }
+        }
         for (path, expected) in &report.evidence_digests {
             if !workspace.exists(path)? || &digest(&workspace.read_bytes(path)?) != expected {
                 stale.push(path.clone());
@@ -343,20 +402,26 @@ pub fn status(workspace: &Workspace, id: &str) -> StudioResult<serde_json::Value
                 &report.check == *required
                     && report.status == CheckStatus::Passed
                     && report.target_digest == current
+                    && !invalid_reports.contains(&report.check)
             })
         })
         .cloned()
         .collect();
     Ok(
-        serde_json::json!({"id":id,"current":stale.is_empty(),"stale_inputs":stale,"missing_or_failed_checks":missing,"passed":stale.is_empty() && missing.is_empty(),"manifest":manifest}),
+        serde_json::json!({"id":id,"current":stale.is_empty(),"stale_inputs":stale,"missing_or_failed_checks":missing,"verification_issues":verification_issues,"passed":stale.is_empty() && missing.is_empty() && verification_issues.is_empty(),"manifest":manifest}),
     )
 }
 
 /// 主文件与声明的源码、资源、页面快照共享一个验证基线，缺失文件留下失效标记。
 fn collect_file_digests(
     workspace: &Workspace,
-    paths: &BTreeSet<String>,
+    kind: ArtifactKind,
+    entry: &str,
+    mut paths: BTreeSet<String>,
 ) -> StudioResult<BTreeMap<String, String>> {
+    if kind == ArtifactKind::Prototype {
+        crate::design::extend_files(workspace, entry, &mut paths)?;
+    }
     if paths.is_empty() || paths.len() > 200 {
         return Err(StudioError::new(
             "SIZE_LIMIT",
@@ -366,7 +431,7 @@ fn collect_file_digests(
     }
     let mut files = BTreeMap::new();
     let mut bytes = 0;
-    for path in paths {
+    for path in &paths {
         let fingerprint = if workspace.exists(path)? {
             let content = workspace.read_bytes(path)?;
             bytes += content.len();
@@ -442,6 +507,27 @@ pub fn impact(workspace: &Workspace, changed: Vec<String>) -> StudioResult<serde
 
 /// 完成门禁经公开状态接口检查，任何失败或缺失都保留未完成。
 pub fn ensure_delivered(workspace: &Workspace, ids: &[String]) -> StudioResult<()> {
+    let manifests = ids
+        .iter()
+        .map(|id| read_manifest(workspace, id))
+        .collect::<StudioResult<Vec<_>>>()?;
+    let document_contracts = manifests
+        .iter()
+        .filter(|manifest| manifest.kind == ArtifactKind::Document)
+        .map(|manifest| &manifest.rule_contract)
+        .collect::<BTreeSet<_>>();
+    for manifest in &manifests {
+        if manifest.kind == ArtifactKind::Prototype
+            && !document_contracts.is_empty()
+            && !document_contracts.contains(&manifest.rule_contract)
+        {
+            return Err(StudioError::new(
+                "RULE_CONTRACT_MISMATCH",
+                &manifest.id,
+                "同一任务的原型须沿用对应文档的 rule_contract，不能独立缩减或改写规则",
+            ));
+        }
+    }
     for id in ids {
         if status(workspace, id)?["passed"] != true {
             return Err(StudioError::new(
@@ -454,11 +540,69 @@ pub fn ensure_delivered(workspace: &Workspace, ids: &[String]) -> StudioResult<(
     Ok(())
 }
 
+/// 任务的每条交付承诺必须对应实际运行的用例，避免只以来源存在完成验收。
+pub fn ensure_acceptance(
+    workspace: &Workspace,
+    ids: &[String],
+    criteria: &[String],
+) -> StudioResult<()> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let mut coverage = BTreeSet::new();
+    for id in ids {
+        for case in read_manifest(workspace, id)?.verification_cases {
+            coverage.extend(case.covers);
+        }
+    }
+    for criterion in criteria {
+        if !coverage.contains(&format!("acceptance:{criterion}")) {
+            return Err(StudioError::new(
+                "ACCEPTANCE_UNTESTED",
+                criterion,
+                "为契约验收登记实际用例，covers 使用 acceptance: 后接契约原文",
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// 接续只返回逐项结论，某个清单损坏时仍能接续其余部分。
+pub(crate) fn progress(workspace: &Workspace, id: &str) -> serde_json::Value {
+    let current = || -> StudioResult<serde_json::Value> {
+        let result = status(workspace, id)?;
+        let mut progress = serde_json::json!({
+            "state": if result["passed"] == true { "verified" } else { "pending" },
+            "path":result["manifest"]["path"], "kind":result["manifest"]["kind"],
+            "rule_contract":result["manifest"]["rule_contract"],
+            "missing_or_failed_checks":result["missing_or_failed_checks"],
+            "stale_inputs":result["stale_inputs"], "verification_issues":result["verification_issues"]
+        });
+        if result["manifest"]["kind"] == "prototype"
+            && let Some(path) = result["manifest"]["path"].as_str()
+            && let Some(directory) = crate::design::prototype_directory(workspace, path)
+        {
+            progress["design_snapshot"] = serde_json::json!({"directory":directory});
+        }
+        Ok(progress)
+    };
+    current().unwrap_or_else(|e| match e.code.as_str() {
+        "ARTIFACT_UNREGISTERED" => serde_json::json!({"state":"unregistered"}),
+        _ => serde_json::json!({"state":"unreadable","error_code":e.code}),
+    })
+}
+
 pub fn read_manifest(workspace: &Workspace, id: &str) -> StudioResult<ArtifactManifest> {
     validate_id(id)?;
-    Ok(serde_json::from_str(&workspace.read(
-        &workspace.data_path(&format!("manifests/{id}.json")),
-    )?)?)
+    let path = workspace.data_path(&format!("manifests/{id}.json"));
+    if !workspace.exists(&path)? {
+        return Err(StudioError::new(
+            "ARTIFACT_UNREGISTERED",
+            id,
+            "尚未登记此产物。用 task_resume 核对契约和交付状态，取得真实文件后再用 artifact_register 登记。",
+        ));
+    }
+    Ok(serde_json::from_str(&workspace.read(&path)?)?)
 }
 
 fn save_manifest(

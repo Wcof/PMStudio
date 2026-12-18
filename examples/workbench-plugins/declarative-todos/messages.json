@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "id": "example-message-1",
+      "title": "示例消息",
+      "summary": "这条消息由声明式插件提供，工作台核心只保存已读/归档状态。",
+      "kind": "message",
+      "severity": "info",
+      "source": "示例插件"
+    }
+  ]
+}

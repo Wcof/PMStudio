@@ -1,0 +1,25 @@
+{
+  "protocol": 1,
+  "id": "example-process",
+  "name": "示例进程插件",
+  "version": "1.0.0",
+  "description": "进程协议示例：通过 stdio JSON-RPC 提供待办动作与 AI 工具。",
+  "scope": "personal",
+  "runtime": { "kind": "process", "command": "node", "args": ["index.mjs"] },
+  "capabilities": {
+    "todos": true,
+    "notifications": true,
+    "metrics": true
+  },
+  "tools": [
+    {
+      "name": "echo",
+      "description": "回显输入内容，用于验证 AI 工具接入。",
+      "input_schema": {
+        "type": "object",
+        "properties": { "message": { "type": "string" } },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

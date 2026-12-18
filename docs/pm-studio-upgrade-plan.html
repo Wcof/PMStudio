@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="PM Studio 2.0 完整设计，包含顶层架构、六模块协作、参考项目采用计划、30 项能力组合、52 项迁移与实施验收。">
-  <meta name="design-source-sha256" content="ffdae295e3d26fca3fc0fd47608521e9fc89330acc76d57b0fc9f989696dfc4c">
+  <meta name="description" content="PM Studio 2.0 完整设计，包含顶层架构、七模块协作、参考项目采用计划、31 项能力组合、52 项迁移与实施验收。">
+  <meta name="design-source-sha256" content="bb7b647dfc44639d7a47e7afc37a9dac81c9a18ee3ff597a7f0dc228e4063ec0">
   <title>PM Studio · 2.0 完整设计</title>
   <style>
 :root {color-scheme:light;--page:#f4f5f2;--surface:#ffffff;--soft:#edf1ec;--ink:#202b27;--secondary:#53625a;--line:#d6ded7;--accent:#176342;--accent-soft:#e6f2e9;--accent-ink:#134c34;--warm:#795024;--warm-soft:#f7eedf;--radius:14px}
@@ -83,7 +83,7 @@ td:first-child {font-weight:550}
 .node-id {font-size:12px;font-weight:650;color:var(--accent)}
 .orchestrator {max-width:540px;margin:auto}
 .orchestrator .module-node {background:var(--accent-soft);border-color:var(--accent);text-align:center}
-.domain-nodes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.domain-nodes {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .workspace-node .module-node {display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:16px;background:var(--soft)}
 .workspace-node .module-node>span:last-child {margin:0}
 .storage-node {margin-top:15px;padding:12px;text-align:center;border-top:1px solid var(--line);font-size:12px;color:var(--secondary)}
@@ -128,7 +128,7 @@ footer p {margin:6px 0}
 <main id="content">
 <div class="hero"><p class="status">设计修订 D2 · 2026-12-03 · 用户已确认，实施验收中。</p><h1>PM Studio 2.0 完整设计</h1>
 <p>本文件是 2.0 设计的维护来源，HTML 页面由本文件生成，覆盖参考采用、模块边界、接口、能力组合、迁移与验收。第 1.4 节记录实施时固定的接口和文件约定，实际进度与环境阻塞以 <a href="../ROADMAP.md">ROADMAP</a> 为准。</p>
-<div class="reading-paths"><a href="#architecture">从大到小看架构 ↓</a><a href="#capabilities">从小到大看能力 ↓</a></div><div class="coverage"><a href="#modules"><strong>6</strong> 个模块</a><a href="#references"><strong>9</strong> 个外部参考</a><a href="#capabilities"><strong>30</strong> 项能力</a><a href="#migration"><strong>52</strong> 项 V1 迁移</a><a href="#acceptance"><strong>14</strong> 项验收</a></div></div>
+<div class="reading-paths"><a href="#architecture">从大到小看架构 ↓</a><a href="#capabilities">从小到大看能力 ↓</a></div><div class="coverage"><a href="#modules"><strong>7</strong> 个模块</a><a href="#references"><strong>9</strong> 个外部参考</a><a href="#capabilities"><strong>31</strong> 项能力</a><a href="#migration"><strong>52</strong> 项 V1 迁移</a><a href="#acceptance"><strong>15</strong> 项验收</a></div></div>
 <section class="document-section" id="scope"><h2>1. 本次确认的整体范围</h2>
 <p>PM Studio 帮助个人围绕一个产品持续思考、形成交付并迭代。默认使用当前 Agent 作为交互入口，Rust 核心维护项目状态、知识文件、方法目录和验证记录。用户通过自然语言选择目标，方法按需装载。</p>
 <h3 id="scope-1">1.1 已确认的设计选择</h3>
@@ -143,7 +143,7 @@ footer p {margin:6px 0}
 <tbody><tr>
 <td>D1 产品形态</td>
 <td>本地 PM Studio 核心、MCP／CLI 接入、方法库、个人与项目知识</td>
-<td>首版从现有 Agent 使用，独立工作台作为后续界面演进</td>
+<td>从现有 Agent 接续任务，也可直接打开本地原型画布</td>
 </tr>
 <tr>
 <td>D2 实现语言</td>
@@ -162,8 +162,8 @@ footer p {margin:6px 0}
 </tr>
 <tr>
 <td>D5 模块划分</td>
-<td>六个业务模块，单个 Rust package、单个本地程序</td>
-<td>模块通过明确接口协作，首版使用进程内调用</td>
+<td>D2 的六个模块，2.5.0 新增 M7 设计工作台</td>
+<td>单个 Rust 包，内部接口协作，编辑工作台按需启动</td>
 </tr>
 <tr>
 <td>D6 内容持久化</td>
@@ -472,7 +472,7 @@ footer p {margin:6px 0}
 </section>
 <section class="document-section" id="architecture"><h2>3. 从大到小的顶层设计</h2>
 <h3 id="architecture-1">3.1 部署与执行关系</h3>
-<figure class="architecture-map" aria-label="PM Studio 部署与六模块协作"><div class="host-node"><strong>用户与现有 Agent 宿主</strong><span>自然语言 · 模型推理 · 搜索、代码与浏览器工具</span></div><div class="connector">MCP／CLI ↕ 任务材料、动作与执行结果</div><div class="orchestrator"><a class="module-node" href="#m2"><span class="node-id">M2</span><strong>任务编排</strong><span>目标与范围、阶段推进、等待、恢复、完成判定</span></a></div><div class="connector">↓ 协调领域模块，传递输入快照与显式变更</div><div class="domain-nodes"><a class="module-node" href="#m3"><span class="node-id">M3</span><strong>知识展开与研讨</strong><span>组织内求、外求、比较与推荐</span></a><a class="module-node" href="#m4"><span class="node-id">M4</span><strong>交付与验证</strong><span>交付范围、生成要求、影响分析与验证</span></a><a class="module-node" href="#m5"><span class="node-id">M5</span><strong>知识与记忆</strong><span>来源、需求、约束、决定、检索与交接</span></a><a class="module-node" href="#m6"><span class="node-id">M6</span><strong>能力接入</strong><span>方法目录、版本、宿主能力与工具匹配</span></a></div><div class="connector">↓ 业务模块校验语义，自动化写入统一提交</div><div class="workspace-node"><a class="module-node" href="#m1"><span class="node-id">M1</span><strong>项目工作区</strong><span>项目身份、路径、配置、读写与迁移恢复</span></a></div><div class="storage-node">项目知识与决定 · 任务记录 · 交付与验证 · 用户指定的个人知识库</div><figcaption>点击模块查看接口、职责、能力来源和验收。具体依赖方向见下方表格。</figcaption></figure>
+<figure class="architecture-map" aria-label="PM Studio 部署与七模块协作"><div class="host-node"><strong>用户与现有 Agent 宿主</strong><span>自然语言 · 模型推理 · 搜索、代码与浏览器工具</span></div><div class="connector">MCP／CLI ↕ 任务材料、动作与执行结果</div><div class="orchestrator"><a class="module-node" href="#m2"><span class="node-id">M2</span><strong>任务编排</strong><span>目标与范围、阶段推进、等待、恢复、完成判定</span></a></div><div class="connector">↓ 协调领域模块，传递输入快照与显式变更</div><div class="domain-nodes"><a class="module-node" href="#m3"><span class="node-id">M3</span><strong>知识展开与研讨</strong><span>组织内求、外求、比较与推荐</span></a><a class="module-node" href="#m4"><span class="node-id">M4</span><strong>交付与验证</strong><span>交付范围、生成要求、影响分析与验证</span></a><a class="module-node" href="#m5"><span class="node-id">M5</span><strong>知识与记忆</strong><span>来源、需求、约束、决定、检索与交接</span></a><a class="module-node" href="#m6"><span class="node-id">M6</span><strong>能力接入</strong><span>方法目录、版本、宿主能力与工具匹配</span></a><a class="module-node" href="#m7"><span class="node-id">M7</span><strong>设计工作台</strong><span>画板、反馈、编辑历史与导出</span></a></div><div class="connector">↓ 业务模块校验语义，自动化写入统一提交</div><div class="workspace-node"><a class="module-node" href="#m1"><span class="node-id">M1</span><strong>项目工作区</strong><span>项目身份、路径、配置、读写与迁移恢复</span></a></div><div class="storage-node">项目知识与决定 · 任务记录 · 交付与验证 · 用户指定的个人知识库</div><figcaption>点击模块查看接口、职责、能力来源和验收。具体依赖方向见下方表格。</figcaption></figure>
 <p>模型推理与外部工具调用由宿主执行。PM Studio 返回结构化任务材料、方法和下一步动作描述，接收宿主结果并核对契约。一次 MCP 调用结束后，后续推进仍由宿主发起。跨会话接续依靠持久记录，首版采用按需启动的 stdio 程序。</p>
 <p>Rust 核心中的“任务编排”负责状态与依赖。Agent 根据方法选择具体推理与生成动作，并通过核心记录阶段结果。这样，工作流可以随着任务变化，已完成工作和真实状态仍能恢复。</p>
 <h3 id="architecture-2">3.2 模块拆分与数据归属</h3>
@@ -521,6 +521,12 @@ footer p {margin:6px 0}
 <td>MethodDescriptor、CapabilitySnapshot、能力配置引用</td>
 <td>MethodBundle、CapabilityMatch、SetupPlan</td>
 </tr>
+<tr>
+<td>M7 设计工作台</td>
+<td>组织可运行原型、编辑、对照与导出</td>
+<td>画板、布局、标注与编辑历史</td>
+<td>设计快照、资源清单与本地预览</td>
+</tr>
 </tbody></table></div>
 <p>每类业务数据由对应模块定义和校验。自动化持久写入统一经过 M1 的文件提交实现，M1 负责一致性与路径约束，各业务模块负责内容语义。方法本身通过 M2 提交结果，产物生成先进入任务暂存区，再校验和登记。</p>
 <h3 id="architecture-3">3.3 依赖方向与解耦</h3>
@@ -538,7 +544,7 @@ footer p {margin:6px 0}
 <td>宿主协议和展示差异保留在接入适配器</td>
 </tr>
 <tr>
-<td>M2 → M1、M3、M4、M5、M6</td>
+<td>M2 → M1、M3、M4、M5、M6、M7</td>
 <td>公共结构、不可变快照、显式变更</td>
 <td>阶段调度在 M2，领域规则在对应模块</td>
 </tr>
@@ -553,14 +559,19 @@ footer p {margin:6px 0}
 <td>改交付模板集中在 M4，具体浏览器工具集中在适配器</td>
 </tr>
 <tr>
-<td>M3 → 输入快照与方法内容</td>
-<td>来源片段、问题、策略、模型输出</td>
-<td>知识组织规则集中在 M3，推理由宿主执行</td>
+<td>M3 → 输入快照与 M6 内置目录只读接口</td>
+<td>来源片段、问题、策略、模型输出，以及内置规范版本、摘要与正文核对</td>
+<td>知识组织规则集中在 M3，推理和外部工具由宿主执行；目录核对不触发联网或安装</td>
 </tr>
 <tr>
 <td>M6 → 本地方法文件与宿主能力描述</td>
 <td>方法元数据、正文、可用工具类别</td>
 <td>新增连接器影响 M6 及其适配配置</td>
+</tr>
+<tr>
+<td>M4 → M7 → M1</td>
+<td>按原型主文件定位资源范围，读取工作区文件</td>
+<td>M7 确定资源范围，M4 维护证据摘要，M1 负责工作区访问</td>
 </tr>
 </tbody></table></div>
 <p>M3、M4 通过 M2 提供的快照工作。M3 的建议由 M5 转换为知识变更，M4 的检查结果由 M2 用于完成判定。跨模块更新通过一个有 ID 的变更集提交，避免各模块各自修改同一份业务内容。</p>
@@ -571,12 +582,12 @@ footer p {margin:6px 0}
 <li>M5 找回相关知识、已采纳决定、原始来源和上次进度。M6 返回候选方法及可用能力。</li>
 <li>M3 根据知识主次准备动作材料。宿主展开模型知识或开展搜索，结果进入同一个 Assessment。</li>
 <li>M3 比较来源、适用条件、冲突和取舍。M2 按互动方式展示研讨节点，或继续授权范围内的交付。</li>
-<li>M5 保存可复用结论的相应状态。M4 生成交付计划，由宿主输出所需文件并完成检查。</li>
+<li>M5 保存可复用结论的相应状态。M4 生成交付计划，宿主制作原型，M7 提供画板与反馈，M4 复核交付。</li>
 <li>M4 返回受影响产物与检查结果，M2 汇总完成情况，M1 提交记录，M5 更新接续索引。</li>
 <li>下一次请求重新核对文件修订与检索结果，从相关阶段继续。</li>
 </ol>
 </section>
-<section class="document-section" id="modules"><h2>4. 逐个模块细化设计</h2><div class="filter-bar enhanced"><label>查看模块<select id="module-filter"><option value="">全部模块</option><option value="M1">M1 项目工作区</option><option value="M2">M2 任务编排</option><option value="M3">M3 知识展开与研讨</option><option value="M4">M4 交付与验证</option><option value="M5">M5 知识与记忆</option><option value="M6">M6 能力接入</option></select></label><p>选择一个模块集中阅读，也可展开全部设计。</p></div>
+<section class="document-section" id="modules"><h2>4. 逐个模块细化设计</h2><div class="filter-bar enhanced"><label>查看模块<select id="module-filter"><option value="">全部模块</option><option value="M1">M1 项目工作区</option><option value="M2">M2 任务编排</option><option value="M3">M3 知识展开与研讨</option><option value="M4">M4 交付与验证</option><option value="M5">M5 知识与记忆</option><option value="M6">M6 能力接入</option><option value="M7">M7 设计工作台</option></select></label><p>选择一个模块集中阅读，也可展开全部设计。</p></div>
 <div class="module-detail" data-module="M1"><h3 id="m1">M1 项目工作区</h3>
 <p><strong>职责与拆分。</strong> 模块内部包括项目配置、授权路径读取、文件提交与恢复、V1 导入四部分。统一管理项目 ID、数据根目录、个人知识库挂载和格式版本。</p>
 <p><strong>输入与输出。</strong> 输入显式路径、项目选择、变更集和预期修订。输出项目快照、读取内容及摘要、提交回执或结构化冲突。Demo 采用独立工作区，持续项目绑定已有业务根目录。</p>
@@ -613,7 +624,7 @@ footer p {margin:6px 0}
 <p><strong>能力组合。</strong> V1 pm-setup 的配置发现升级为项目配置，PM Brain 的原文留存用于迁移，Obsidian 文件模式用于人可编辑知识，事务、修订和恢复由本项目新建。对应 C01、C02、C03、C04。</p>
 <p><strong>验收。</strong> 自定义路径生效、项目隔离、重复导入去重、未知内容保留、故障后恢复、外部编辑可检测、写入对象可追溯。</p>
 </div><div class="module-detail" data-module="M2"><h3 id="m2">M2 任务编排</h3>
-<p><strong>职责与拆分。</strong> 模块内部包括任务契约、阶段推进、检查点、完成汇总。通过 M1 保存运行记录，协调 M3 至 M6。</p>
+<p><strong>职责与拆分。</strong> 模块内部包括任务契约、阶段推进、检查点、完成汇总。通过 M1 保存运行记录，协调 M3 至 M7。</p>
 <p><strong>任务契约。</strong> 保存目标、互动方式、交付范围、知识主次、产物集合、验收条款、授权依据引用和资源预算。已提供的信息直接写入契约，阶段中新信息形成修订。</p>
 <p>Demo 的范围属于当前任务，项目配置记录工作区的维护方式。从长期项目发起独立 Demo 时，保存来源项目引用与显式选择的上下文，输出进入 Demo 工作区。Demo 转长期通过范围转换计划建立项目登记，核对假设与未完成检查，并保留原任务和产物关系。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="模块详细设计 · 表 2，宽表可横向滚动"><table><caption class="sr-only">模块详细设计 · 表 2</caption>
@@ -693,6 +704,7 @@ footer p {margin:6px 0}
 <p><strong>验收。</strong> 研讨首先有领域内容，直接交付路径能自行完成必要分析，搜索来源可回查，未取得的网页不作为已阅读证据，冲突与推断状态诚实。</p>
 </div><div class="module-detail" data-module="M4"><h3 id="m4">M4 交付与验证</h3>
 <p><strong>职责与拆分。</strong> 模块内部包括产物计划、模板与生成约束、影响分析、检查执行、规格实现对齐。</p>
+<p><strong>设计质量与离线基线。</strong> M4 负责「设计方向与约束 → 代表页面 → 完整交付 → 功能及视觉复审」，M3 提供真实相似产品观察，M5 保存已认可方向，M6 提供实际工具。Web 为主，按目标加载 H5、小程序、iOS／Android 规则。规范正文、典型布局、检查清单和第三方改编许可随方法打包；外部链接用于追溯，执行不依赖联网。断网可通过 <code>bundled</code> 模式引用版本及摘要匹配的内置材料，明确当前竞品未核验；用户要求的实时研究、浏览器与平台实测不因此豁免。已有品牌和框架优先，视觉自评不等于用户认可。来源、采用边界及验证范围见 <a href="pm-studio-design-research.md">跨平台设计研究</a>。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="模块详细设计 · 表 4，宽表可横向滚动"><table><caption class="sr-only">模块详细设计 · 表 4</caption>
 <thead>
 <tr>
@@ -791,6 +803,11 @@ footer p {margin:6px 0}
 <p><strong>宿主入口。</strong> 通用前置入口 <code>.agents/skills/pm-studio/</code> 使用 Agent Skills 格式，通过 <code>npx skills add Wcof/PMStudio --skill pm-studio</code> 或本地来源安装。入口随包携带安装、宿主说明和任务推进协议，协议由 <code>references/workflow.md</code> 单独维护。宿主先识别已有程序、产品目录和可用工具，再选择 CLI 或 stdio MCP。Codex、Claude Code、WorkBuddy 等使用其支持的 Skill 目录，DeepSeek 等模型按所在宿主提供的工具能力接入。缺少原生 Skill 发现时可显式读取安装文件。用户用自然语言开始研讨或要求交付，宿主据此打开项目、接续任务，再按需查询方法。P4 分别记录文件安装、真实工具调用、自动发现及模型接续的验证范围。</p>
 <p><strong>能力组合。</strong> V1 的内部方法、设计工具约定和评估机制升级，PM Skills 的方法组织、Dean 的触发元数据、Anthropic 的连接器分类与 Rust SDK 集成。对应 C26 至 C30。</p>
 <p><strong>验收。</strong> 自然语言能够发现正确方法，正文按需读取，版本可追踪，工具失效有状态，干净安装后实际入口可用。</p>
+</div><div class="module-detail" data-module="M7"><h3 id="m7">M7 设计工作台</h3>
+<p>2.5.0 在已确认的 D2 上增补 M7。旧版五类 Skill 保留迁移用途，M1 至 M6 的编号和已有任务格式保持不变。M7 在设计与验证之间提供可编辑的原型和稳定的交接信息。</p>
+<p>M2 接续时给出独立原型目录，宿主按需调用 design_snapshot 获取画板、流程、文件、原稿指纹和最近 20 条待处理意见。读取不启动浏览器。M7 管理编辑版本与反馈，不写任务结果。移动画板和处理标注只更新本地工作区。</p>
+<p>M4 继续管理 prototype-plan、规则、验收用例和证据。独立 HTML 原型目录中的资源增删改均触发复核。旧版共享根目录按显式文件和同层清单核对。编辑原稿按外部文件变更处理，M1 下次读取重新计算业务修订。</p>
+<p>画布随 Skill 安装。运行时只读目录实现随 Rust 编译。两者使用同一份静态类型清单，工作台按需启动 Node.js。版本 1 的工作区原地读取，未知版本和损坏历史拒绝写入。验收见 A15。</p>
 </div></section>
 <section class="document-section" id="contracts"><h2>5. 数据、接口与执行契约</h2>
 <h3 id="contracts-1">5.1 最小领域模型</h3>
@@ -981,7 +998,7 @@ footer p {margin:6px 0}
 </section>
 <section class="document-section" id="capabilities"><h2>6. 从小到大的能力组合矩阵</h2>
 <p>下面每个能力 ID 都关联目标模块、V1 来源、外部参考、采用方式与完成结果。来源项目编号对应第 2 节，V1 全量映射见第 7 节。</p>
-<div class="filter-bar enhanced"><label>模块<select id="capability-module"><option value="">全部模块</option><option value="M1">M1 项目工作区</option><option value="M2">M2 任务编排</option><option value="M3">M3 知识展开与研讨</option><option value="M4">M4 交付与验证</option><option value="M5">M5 知识与记忆</option><option value="M6">M6 能力接入</option></select></label><label>参考来源<select id="capability-source"><option value="">全部</option><option value="S1">S1</option><option value="S2">S2</option><option value="S3">S3</option><option value="S4">S4</option><option value="S5">S5</option><option value="S6">S6</option><option value="S7">S7</option><option value="S8">S8</option><option value="S9">S9</option></select></label><label class="search-label">查找能力<input id="capability-search" type="search" placeholder="例如：来源、原型、接续"></label><p class="filter-count" id="capability-count" role="status">显示 30 / 30 项</p><button type="button" id="capability-reset" class="quiet">重置筛选</button></div><div class="table-scroll" tabindex="0" role="region" aria-label="能力组合 · 表 1，宽表可横向滚动"><table id="capability-table"><caption class="sr-only">能力组合 · 表 1</caption>
+<div class="filter-bar enhanced"><label>模块<select id="capability-module"><option value="">全部模块</option><option value="M1">M1 项目工作区</option><option value="M2">M2 任务编排</option><option value="M3">M3 知识展开与研讨</option><option value="M4">M4 交付与验证</option><option value="M5">M5 知识与记忆</option><option value="M6">M6 能力接入</option><option value="M7">M7 设计工作台</option></select></label><label>参考来源<select id="capability-source"><option value="">全部</option><option value="S1">S1</option><option value="S2">S2</option><option value="S3">S3</option><option value="S4">S4</option><option value="S5">S5</option><option value="S6">S6</option><option value="S7">S7</option><option value="S8">S8</option><option value="S9">S9</option></select></label><label class="search-label">查找能力<input id="capability-search" type="search" placeholder="例如：来源、原型、接续"></label><p class="filter-count" id="capability-count" role="status">显示 31 / 31 项</p><button type="button" id="capability-reset" class="quiet">重置筛选</button></div><div class="table-scroll" tabindex="0" role="region" aria-label="能力组合 · 表 1，宽表可横向滚动"><table id="capability-table"><caption class="sr-only">能力组合 · 表 1</caption>
 <thead>
 <tr>
 <th scope="col">能力 ID</th>
@@ -1116,9 +1133,9 @@ footer p {margin:6px 0}
 <td>C16</td>
 <td>M4 原型与设计约束</td>
 <td>pm-sketch、5 项可视化方法</td>
-<td>S3 design 能力类别</td>
-<td>升级 + 组合</td>
-<td>页面业务完整、设计来源清晰、交互可验</td>
+<td>S3 design 类别；跨平台设计研究中的固定第三方方法</td>
+<td>升级 + 改编 + 组合</td>
+<td>内置平台规范、设计方向、代表页面与视觉复审可执行，离线来源可核验，业务与交互有效</td>
 </tr>
 <tr>
 <td>C17</td>
@@ -1232,6 +1249,14 @@ footer p {margin:6px 0}
 <td>升级 + 组合</td>
 <td>来源、契约和行为回归可检查</td>
 </tr>
+<tr>
+<td>C31</td>
+<td>M7 设计工作台</td>
+<td>pm-sketch 的原型交付需求</td>
+<td>本地自研</td>
+<td>新建</td>
+<td>可编辑原型、版本、反馈、导出与设计接续</td>
+</tr>
 </tbody></table></div>
 <h3 id="capabilities-1">6.1 能力如何组合成模块</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="能力组合 · 表 2，宽表可横向滚动"><table><caption class="sr-only">能力组合 · 表 2</caption>
@@ -1272,9 +1297,14 @@ footer p {margin:6px 0}
 <td>C26 至 C30</td>
 <td>方法、工具与宿主按需接入，为上述工作提供实际执行能力</td>
 </tr>
+<tr>
+<td>M7</td>
+<td>C31</td>
+<td>用同一套原型完成展示、反馈与修改，向交付模块提供资源清单</td>
+</tr>
 </tbody></table></div>
 <h3 id="capabilities-2">6.2 模块如何组合为完整产品</h3>
-<p>持续项目的一次增量由 M1 提供当前修订，M5 提供已采纳知识，M2 确定当前任务范围。M6 找到适用方法与工具，M3 生成本次判断，M4 更新受影响交付并验证。M5 整理新的有效知识，M1 提交后 M2 保存完成记录。下一轮使用这批记录继续。</p>
+<p>持续项目的一次增量由 M1 提供当前修订，M5 提供已采纳知识，M2 确定当前任务范围。M6 找到适用方法与工具，M3 生成本次判断，涉及原型时从 M7 读取画板与意见，M4 更新受影响交付并验证。M5 整理新的有效知识，M1 提交后 M2 保存完成记录。下一轮使用这批记录继续。</p>
 <p>这条组合路径的每次接口都携带项目 ID、任务 ID、输入修订和来源引用，因此讨论、快速输出、换模型与长期维护可以共享同一份可追溯状态。</p>
 </section>
 <section class="document-section" id="migration"><h2>7. V1 全部 52 项能力的迁移清单</h2>
@@ -1692,7 +1722,7 @@ footer p {margin:6px 0}
 <h3 id="workflows-2">8.2 搜索为主的直接交付</h3>
 <p>M2 读取交付要求，M5 提供内部资料，M3 自主构建检索问题并由宿主执行。模型对外部材料整理、补全业务流程、识别矛盾，M4 按范围生成产物。检查完成后保存依据、假设、产物修订和实际结果。用户可直接评审结果与关键取舍。</p>
 <h3 id="workflows-3">8.3 一页 Demo 与连续修改</h3>
-<p>M1 创建独立 Demo 工作区，M2 明确本页主要任务与交互。M3 结合内部知识和模型展开填充必要业务，M4 生成可操作页面并验证。下一轮仍可对同一 Demo 提出修改。转长期时，M2 修改范围契约，M5 标出样例与演示假设，M1 建立项目登记，M4 重新检查正式交付要求。</p>
+<p>M1 创建独立 Demo 工作区，M2 明确本页主要任务与交互。M3 结合内部知识和模型展开填充必要业务，M7 展示可操作页面并收集反馈，M4 核对交付。下一轮仍可对同一 Demo 提出修改。转长期时，M2 修改范围契约，M5 标出样例与演示假设，M1 建立项目登记，M4 重新检查正式交付要求。</p>
 <h3 id="workflows-4">8.4 持续项目增量</h3>
 <p>对“退货期限改为 15 天”，M5 找到旧需求及决定，M3 结合用户明确变更和适用约束形成新决定。M4 从引用关系定位售后规则、页面、说明和测试，M2 组织本次更新。M1 提交后，M4 重验相应产物，M5 更新接续摘要。未完成刷新项保留过期状态与具体原因。</p>
 <h3 id="workflows-5">8.5 更换模型与知识维护</h3>
@@ -1811,7 +1841,8 @@ footer p {margin:6px 0}
     knowledge/           M3
     delivery/            M4
     memory/              M5
-    capabilities/        M6
+    capabilities.rs      M6
+    design.rs            M7
   methods/               按业务目的组织的 Markdown 方法
   adapters/              宿主配置与能力说明
   .agents/skills/pm-studio/ 通用前置 Skill 与随包任务协议
@@ -1979,6 +2010,12 @@ footer p {margin:6px 0}
 <td>C04、C17、C27、C29</td>
 <td>完成检查拒绝、路径边界、报告有效性与协议错误</td>
 </tr>
+<tr>
+<td>A15</td>
+<td>设计接续与升级</td>
+<td>C31、C17、C29</td>
+<td>CLI 和 MCP 结果一致，重开保留反馈，资源变化触发复验，候选探测失败保留原程序</td>
+</tr>
 </tbody></table></div>
 <h3 id="acceptance-2">11.2 验证层次</h3>
 <p>确定性测试验证格式、关系、状态和失败路径，接口测试从真实 CLI／MCP 入口执行，浏览器验证检查实际交付，模型任务评估关注领域理解、研究质量和交互负担。模型评估使用相同材料，对照原生 Agent、V1 和 2.0，保留模型版本、任务输入、输出、费用与限制。</p>
@@ -2119,7 +2156,7 @@ function selectModule() {
 }
 moduleFilter.addEventListener('change', selectModule);
 function revealHash() {
-  const match = location.hash.match(/^#(m[1-6])$/);
+  const match = location.hash.match(/^#(m[1-7])$/);
   if (match) {
     moduleFilter.value = match[1].toUpperCase();
     selectModule();

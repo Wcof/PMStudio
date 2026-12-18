@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP 面板</title>
+<style>
+  body { margin: 0; padding: 16px; font: 14px/1.5 -apple-system, "PingFang SC", sans-serif; color: #172033; background: #f4f7fb; }
+  .card { background: #fff; border: 1px solid #dbe3ef; border-radius: 12px; padding: 16px; }
+  h2 { margin: 0 0 4px; font-size: 17px; }
+  .muted { color: #5c6b82; font-size: 12px; }
+  .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  input { border: 1px solid #b9c7dc; border-radius: 8px; padding: 7px 9px; font: inherit; flex: 1; min-width: 120px; }
+  button { border: 1px solid #b9c7dc; background: #fff; border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  pre { white-space: pre-wrap; background: #f0f4fb; border-radius: 8px; padding: 8px; margin-top: 10px; font-size: 12px; min-height: 20px; }
+</style>
+</head>
+<body>
+  <section class="card" aria-label="MCP 接入模板面板">
+    <h2>MCP 接入模板</h2>
+    <div class="muted">标准 MCP stdio 连接器：面板通过 pm-studio-plugin-v2 的 callPluginTool 调用自身工具。</div>
+    <div class="row">
+      <input id="message" aria-label="回显文字" value="你好 MCP" />
+      <button id="echo" type="button">调用 echo</button>
+    </div>
+    <pre id="result">尚未调用</pre>
+  </section>
+<script>
+  var channel = new URLSearchParams(location.hash.slice(1)).get('pm_channel') || '';
+  var seq = 0;
+  var waiting = {};
+  window.addEventListener('message', function (event) {
+    var msg = event.data;
+    if (!msg || msg.protocol !== 'pm-studio-plugin-v2' || msg.channel !== channel) return;
+    var resolve = waiting[msg.request_id];
+    if (resolve) { delete waiting[msg.request_id]; resolve(msg); }
+  });
+  function callPluginTool(tool, input) {
+    return new Promise(function (resolve) {
+      var id = 'mcp-' + (++seq);
+      waiting[id] = resolve;
+      window.parent.postMessage({ protocol: 'pm-studio-plugin-v2', channel: channel, request_id: id, action: 'callPluginTool', payload: { tool: tool, input: input } }, '*');
+    });
+  }
+  document.getElementById('echo').onclick = function () {
+    var text = document.getElementById('message').value;
+    callPluginTool('echo', { message: text }).then(function (reply) {
+      document.getElementById('result').textContent = reply.ok ? JSON.stringify(reply.result) : '错误：' + (reply.error || '未知');
+    });
+  };
+</script>
+</body>
+</html>

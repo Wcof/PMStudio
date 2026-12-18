@@ -1,0 +1,10 @@
+- insert:
+    - id: pm-studio-workbench-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: pm_studio_workbench
+        transport: stdio
+        command: pm-studio
+        args:
+          - serve
+        failOnStartupError: true
